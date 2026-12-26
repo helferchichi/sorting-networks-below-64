@@ -1,0 +1,126 @@
+++ date -u
+Fri Dec 25 23:02:20 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ bash review/check.sh
+Compiling UpperBoundContrib.Spec
+Compiling UpperBoundContrib.FromCertificate
+Compiling UpperBoundContrib.Candidate
+Compiling UpperBoundContrib.Axioms
+TwoReview.exact_bound : BoundSpec Second.coefficient
+TwoReview.networks : NetSpec Second.coefficient
+TwoReview.networks_direct : NetSpec Second.coefficient
+TwoReview.analytic_formula :
+  BoundSpec (416 / 99 * (Real.log 2 / -Real.log (9327 / 10000)) + 6 * (Real.log 2 / -Real.log (8285 / 10000)))
+TwoReview.fixed_rational : BoundSpec (15977589081 / 250000000)
+TwoReview.fixed_networks : NetSpec (15977589081 / 250000000)
+TwoReview.fixed_66 : BoundSpec 66
+TwoReview.fixed_65 : BoundSpec 65
+TwoReview.fixed_64 : BoundSpec 64
+TwoReview.fixed_63_95 : BoundSpec (1279 / 20)
+TwoReview.previous_bound : BoundSpec Refined.coefficient
+TwoReview.previous_networks : NetSpec Refined.coefficient
+TwoReview.affine64 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 64 * Real.logb 2 ↑n + 854086960
+TwoReview.tail64 (n : ℕ) (hn : 2 ^ 38238460121 ≤ n) : ↑(SortingDepth.minimum n) ≤ 64 * Real.logb 2 ↑n
+TwoReview.affine6395 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 1279 / 20 * Real.logb 2 ↑n + 1943822039
+TwoReview.tail6395 (n : ℕ) (hn : 2 ^ 197431690624 ≤ n) : ↑(SortingDepth.minimum n) ≤ 1279 / 20 * Real.logb 2 ↑n
+TwoReview.affine65 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n + 69808348
+TwoReview.tail65 (n : ℕ) (hn : 2 ^ 253605245 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n
+TwoReview.affine66 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n + 34027323
+TwoReview.tail66 (n : ℕ) (hn : 2 ^ 69224676 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n
+TwoReview.analytic_every_width (n : ℕ) (hn : 1 ≤ n) :
+  ↑(SortingDepth.minimum n) ≤
+    Second.coefficient * Real.logb 2 ↑n + 16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128))
+TwoReview.analytic_prefix (n : ℕ) (hn : 1 ≤ n) (hu : n ≤ 2 ^ 126) :
+  ↑(SortingDepth.minimum n) ≤ Second.coefficient * Real.logb 2 ↑n
+TwoReview.exact_tail_witness (n : ℕ) (hn : 2 ^ 38238460121 ≤ n) : ∃ G, G.Sorts ∧ ↑G.depth ≤ 64 * Real.logb 2 ↑n
+AKS701.Second.all_rows (n : ℕ) (hn : 1 ≤ n) : Second.Table n ↑(SortingDepth.minimum n)
+AKS701.Second.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Second.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Second.verified_affine_63_910356324.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 15977589081 / 250000000 * Real.logb 2 ↑n + 198559114546504915 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Second.verified_depth_63_910356324.{u} {n : ℕ} (hn : 2 ^ 1647746921430506278786832764 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 15977589081 / 250000000 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Second.price_infimum : IsGLB (Set.range Spindle.slope) Second.coefficient
+AKS701.Second.coefficient_interval :
+  63910356323515532 / 1000000000000000 < Second.coefficient ∧ Second.coefficient < 63910356323515544 / 1000000000000000
+AKS701.Second.improvement :
+  1063151165247 / 1000000000000 < Refined.coefficient - Second.coefficient ∧
+    Refined.coefficient - Second.coefficient < 1063151165248 / 1000000000000
+AKS701.Second.Envelope.bound {n : ℕ} (hn : 1 ≤ n) :
+  Achieved n
+    (Second.coefficient * Real.logb 2 ↑n + 16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)))
+AKS701.Refined.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Refined.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Range66.all_rows (n : ℕ) (hn : 1 ≤ n) : Range66.Table n ↑(SortingDepth.minimum n)
+'UpperBoundContrib.candidate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.exact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.networks_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.analytic_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.fixed_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.previous_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.previous_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.affine64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.tail64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.affine6395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.tail6395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.affine65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.tail65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.affine66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.tail66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.analytic_every_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.analytic_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoReview.exact_tail_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: local BoundSpec and NetSpec checks for the two-step analytic formula and 15977589081/250000000; fixed and zero-intercept bounds at 63.95, 64, 65 and 66.
+
+real	1m22.630s
+user	1m17.119s
+sys	0m4.323s
+++ rc=0
+++ echo 'Two specification check exit: 0'
+Two specification check exit: 0
+++ date -u
+Fri Dec 25 23:03:43 UTC 2026
+++ exit 0

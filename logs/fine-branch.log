@@ -1,0 +1,5 @@
+Exact lower supports at 4485/4973, margin over 2 theta: 1/500000000
+Exact upper supports at 9/10, margin below 2 theta times Q: 307/625000
+64.97348829018301 < conditional floor < 64.97348829018303
+0.000019198579 < distance to floor < 0.000019198580
+PASS: power bounds and scalar checks for the conditional price obstruction.

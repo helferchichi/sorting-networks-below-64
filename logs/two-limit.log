@@ -1,0 +1,68 @@
+Fri Dec 25 23:15:21 UTC 2026
+bash review/check_limit.sh
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+Compiling TwoLimit
+AKS701.Second.Limit.actual : Admissible Two.best
+AKS701.Second.Limit.actual_short (P : Spindle.Param) : Short Two.best P.h P.fast
+AKS701.Second.Limit.price_floor {V : ℝ → ℝ → ℝ → ℝ} {h f u w : ℕ} (ad : Admissible V) (hh : 1 ≤ h) (pay : Short V h f)
+  (full : θ₂ ^ u ≤ dy (16 * h + 20)) (order : φ₀ ^ w ≤ dy (16 * h + 18)) :
+  floorPrice < (2 * ↑f + ↑u + 3 * ↑w) / (8 * ↑h - 4)
+AKS701.Second.Limit.actual_floor (P : Spindle.Param) :
+  floorPrice < (2 * ↑P.fast + ↑P.full + 3 * ↑P.polar) / (8 * ↑P.h - 4)
+AKS701.Second.Limit.floor_interval :
+  639064763008587 / 10000000000000 < floorPrice ∧ floorPrice < 639064763008588 / 10000000000000
+AKS701.Second.Limit.remaining :
+  38800226568 / 10000000000000 < coefficient - floorPrice ∧ coefficient - floorPrice < 38800226569 / 10000000000000
+'AKS701.Second.Limit.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Limit.actual_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Limit.price_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Limit.actual_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Limit.floor_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Limit.remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying TwoLimit
+Compiling TwoExample
+AKS701.Second.Example.separation :
+  have p := 1 / 2;
+  have d := 5 / 32;
+  have l := 17 / 128;
+  have u := 27 / 50;
+  Split p d ∧
+    Split (p - d) l ∧
+      Split (p + d) l ∧
+        0 ≤ u ∧
+          0 < c ∧
+            c = I p d + (u + u) / 2 ∧
+              c + d * log 2 ≤ H p ∧
+                u + l * log 2 ≤ H (p - d) ∧
+                  u + l * log 2 ≤ H (p + d) ∧
+                    H p + 27e-3 < c + d * log 2 + charge p d l l / 2 ∧
+                      2 * (0.9335 * best p c d) < best (p - d) u l + best (p + d) u l
+'AKS701.Second.Example.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying TwoExample
+Compiling TwoTight
+AKS701.Second.Tight.actual : Compatible charge θ₂
+AKS701.Second.Tight.charged_rate {θ : ℝ} (ok : Compatible charge θ) : 0.932627 < θ
+AKS701.Second.Tight.zero_rate {θ : ℝ} {q : Fee} (ok : Compatible q θ) (hzero : ∀ (p d : ℝ), q p d 0 0 = 0) :
+  0.9322569 < θ
+AKS701.Second.Tight.charged_price {θ : ℝ} (ok : Compatible charge θ) (ht : θ < 1) : 63.8634445 < ratePrice θ
+AKS701.Second.Tight.zero_price {θ : ℝ} {q : Fee} (ok : Compatible q θ) (hzero : ∀ (p d : ℝ), q p d 0 0 = 0)
+  (ht : θ < 1) : 63.6271635 < ratePrice θ
+AKS701.Second.Tight.charged_saving {θ : ℝ} (ok : Compatible charge θ) (ht : θ < 1) :
+  coefficient - ratePrice θ < 46912e-6
+AKS701.Second.Tight.zero_saving {θ : ℝ} {q : Fee} (ok : Compatible q θ) (hzero : ∀ (p d : ℝ), q p d 0 0 = 0)
+  (ht : θ < 1) : coefficient - ratePrice θ < 0.283193
+'AKS701.Second.Tight.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.charged_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.zero_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.charged_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.zero_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.charged_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Tight.zero_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying TwoTight
+PASS: three analyses compiled and replayed over imports; fourteen standard axiom reports.
+
+real	1m28.439s
+user	0m53.704s
+sys	0m13.869s
+Exit status: 0
+Fri Dec 25 23:16:50 UTC 2026

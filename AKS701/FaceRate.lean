@@ -1,0 +1,268 @@
+import AKS701.FaceLayers
+import AKS701.TwoAudit
+
+/-!
+# The depth coefficient from the two-step contraction
+
+One compression bit costs log(2)/(-log θ), one ordering bit costs
+log(2)/(-log φ). Use h = t², charge t extra bits for the sparse loss
+and round each entire height just once. The clock then costs at most
+C·x + 30t + 1850 per radix level. For every ε > 0 we give a pointwise
+cutoff, rather than inferring existence from a limsup inequality.
+-/
+namespace AKS701.Separated
+open Shuttle Law Real SortingDepth Filter Finset
+open AKS701.Grouped (b ord_iff ord_price)
+noncomputable section
+set_option maxHeartbeats 3500000
+set_option maxRecDepth 8192
+set_option exponentiation.threshold 72000
+
+theorem improvement :
+    1105435358544/1000000000000 < Refined.coefficient - coefficient ∧
+    Refined.coefficient - coefficient < 1105435358545/1000000000000 := by
+  constructor <;> linarith only [Refined.coefficient_interval.1,Refined.coefficient_interval.2,
+    coefficient_interval.1,coefficient_interval.2]
+
+theorem support_gain :
+    42284193296/1000000000000 < Second.coefficient - coefficient ∧
+    Second.coefficient - coefficient < 42284193297/1000000000000 := by
+  constructor <;> linarith only [Second.coefficient_interval.1,Second.coefficient_interval.2,
+    coefficient_interval.1,coefficient_interval.2]
+
+theorem short_lower (h : ℕ) : a*(1744/198*h+15) ≤ a*(shortBits h:ℝ) := by
+  have hh : (1744:ℝ)*h+2970 ≤ 198*shortBits h := by exact_mod_cast (short_spec h).1
+  apply mul_le_mul_of_nonneg_left (by linarith only [hh]) (by linarith [comp_price.1])
+
+theorem short_upper (h : ℕ) :
+    a*(shortBits h:ℝ) ≤ a*(1744/198*h+39)+4*entropyBits h := by
+  have hh : (198:ℝ)*shortBits h ≤ 1744*h+79*entropyBits h+7721 := by
+    exact_mod_cast (short_spec h).2
+  have ha : 0 ≤ a := by linarith [comp_price.1]
+  have he : 79*a ≤ 792 := by linarith [comp_price.2]
+  linarith only [mul_le_mul_of_nonneg_left hh ha,ha,
+    mul_le_mul_of_nonneg_right he (Nat.cast_nonneg (α := ℝ) (entropyBits h))]
+
+/-- The three required decay tests already force this much in the
+specified clock. This concerns the charged price, never the actual
+depth of the witness or the minimum over all sorting networks. -/
+theorem strict_price (Q : Param) : coefficient < Shuttle.slope Q := by
+  have hs : 1 ≤ √(3*((Q.h:ℝ)+5)) := Real.le_sqrt_of_sq_le
+    (by linarith [Nat.cast_nonneg (α := ℝ) Q.h])
+  have hθ : 0 ≤ θ₃^Q.fast := pow_nonneg (by norm_num [θ₃]) _
+  have hf := (comp_iff Q.fast (shortBits Q.h)).mpr
+    ((le_mul_of_one_le_right hθ hs).trans Q.card.short_ok)
+  have hu := (comp_iff Q.full (16*Q.h+20)).mpr Q.card.full_ok
+  have hp := (ord_iff Q.polar (16*Q.h+18)).mpr Q.card.order_ok
+  push_cast at hf hu hp
+  have hd : 2*(Q.fast:ℝ)+Q.full+3*Q.polar ≤ Q.slope := by
+    exact_mod_cast (show 2*Q.fast+Q.full+3*Q.polar ≤ Q.slope by
+      have := Q.up_fit
+      unfold Param.slope Param.down
+      omega)
+  have he : (Q.x:ℝ)+4 = 8*Q.h := by
+    exact_mod_cast (show Q.x+4 = 8*Q.h by
+      have := Q.base
+      unfold Param.x Param.y Param.z
+      omega)
+  have hm := congrArg (coefficient * ·) he
+  have hx : (0:ℝ) < Q.x := by exact_mod_cast Q.x_pos
+  rw [Shuttle.slope,lt_div_iff₀ hx]
+  unfold coefficient at hm ⊢
+  linarith only [short_lower Q.h,hf,hu,hp,hd,hm,comp_price.1,ord_price.1]
+
+theorem clip {l x u : ℝ} (hl : l ≤ x) (hu : x ≤ u) (j i k : ℕ)
+    (hi : (i:ℝ) ≤ l*j) (hk : u*j ≤ k) :
+    i ≤ ⌈x*j⌉₊ ∧ ⌈x*j⌉₊ ≤ k := by
+  have hj : (0:ℝ) ≤ j := by positivity
+  have hi' := (hi.trans (mul_le_mul_of_nonneg_right hl hj)).trans (Nat.le_ceil _)
+  exact ⟨by exact_mod_cast hi',Nat.ceil_le.mpr ((mul_le_mul_of_nonneg_right hu hj).trans hk)⟩
+
+def f (t : ℕ) := ⌈a*((shortBits (t^2)+t:ℕ):ℝ)⌉₊
+def u (t : ℕ) := ⌈a*((16*t^2+20:ℕ):ℝ)⌉₊
+def p (t : ℕ) := ⌈b*((16*t^2+18:ℕ):ℝ)⌉₊
+
+private theorem prices_fit (t : ℕ) (ht : 64 ≤ t) : Box (t^2) (f t) (u t) (p t) := by
+  have ht' : (64:ℝ) ≤ t := by exact_mod_cast ht
+  have hsq : 64*(t:ℝ) ≤ (t:ℝ)^2 := by nlinarith
+  have ha : 159/16 ≤ a := by linarith [comp_price.1]
+  have ha' : a ≤ 10 := by linarith [comp_price.2]
+  have hb : 29/8 ≤ b := by linarith [ord_price.1]
+  have hb' : b ≤ 59/16 := by linarith [ord_price.2]
+  have hmin : (1744:ℝ)*(t:ℝ)^2+2970 ≤ 198*shortBits (t^2) := by
+    exact_mod_cast (short_spec (t^2)).1
+  have hmax : (shortBits (t^2):ℝ) ≤ 9*(t:ℝ)^2+15 := by
+    exact_mod_cast (show shortBits (t^2) ≤ 9*t^2+15 by unfold shortBits liftBits; omega)
+  have hf : (↑(174*t^2:ℕ):ℝ) ≤ 2*a*((shortBits (t^2)+t:ℕ):ℝ) := by
+    apply le_trans _ (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left ha (by norm_num : (0:ℝ) ≤ 2)) (by positivity))
+    push_cast; linarith
+  have h₁ : 174*t^2 ≤ 2*f t := by
+    have hc := mul_le_mul_of_nonneg_left (Nat.le_ceil (a*((shortBits (t^2)+t:ℕ):ℝ)))
+      (by norm_num : (0:ℝ) ≤ 2)
+    rw [← mul_assoc] at hc
+    exact_mod_cast hf.trans hc
+  have h₂ := (clip ha ha' (shortBits (t^2)+t) 0 (93*t^2+196)
+    (by push_cast; positivity) (by push_cast; linarith)).2
+  have hu := clip ha ha' (16*t^2+20) (159*t^2) (165*t^2+207)
+    (by push_cast; linarith) (by push_cast; linarith)
+  have hp := clip hb hb' (16*t^2+18) (58*t^2) (59*t^2+67)
+    (by push_cast; linarith) (by push_cast; linarith)
+  exact ⟨h₁,h₂,hu.1,hu.2,hp.1,hp.2⟩
+
+private theorem room_for_log (t : ℕ) (ht : 64 ≤ t) :
+    entropyBits (t^2) ≤ t := by
+  apply Nat.clog_le_of_le_pow
+  induction t,ht using Nat.le_induction with
+  | base => decide
+  | succ t h ih => rw [pow_succ (2:ℕ) t]; nlinarith
+
+private theorem room_for_sqrt (t : ℕ) (ht : 64 ≤ t) :
+    √(3*((↑(t^2:ℕ):ℝ)+5)) ≤ 2^t := by
+  have h : 3*(t^2+5) ≤ (2^t)^2 := by
+    induction t,ht using Nat.le_induction with
+    | base => decide
+    | succ t h ih => rw [pow_succ (2:ℕ) t]; nlinarith
+  apply le_of_sq_le_sq _ (by positivity)
+  rw [sq_sqrt (by positivity)]
+  exact_mod_cast h
+
+/-- The real logarithms just select three integers. The resulting
+card again carries proofs of the new three decay inequalities. -/
+def precise (t : ℕ) (ht : 64 ≤ t) : Param where
+  h := t^2
+  base := by nlinarith
+  card := {
+    fast := f t
+    full := u t
+    polar := p t
+    box := prices_fit t ht
+    short_ok := by
+      have h := (comp_iff (f t) (shortBits (t^2)+t)).mp (Nat.le_ceil _)
+      apply (mul_le_mul h (room_for_sqrt t ht) (sqrt_nonneg _) (dy_pos _).le).trans
+      rw [dy_add,mul_assoc,mul_comm (dy t),dy_cancel,mul_one]
+    full_ok := (comp_iff (u t) (16*t^2+20)).mp (Nat.le_ceil _)
+    order_ok := (ord_iff (p t) (16*t^2+18)).mp (Nat.le_ceil _) }
+
+theorem radix (t : ℕ) (ht : 64 ≤ t) : ((precise t ht).x:ℝ)+4 = 8*(t:ℝ)^2 := by
+  have h : (precise t ht).x+4 = 8*t^2 := by
+    change 2*(4*t^2-2)+4 = 8*t^2
+    have : 2 ≤ t^2 := by nlinarith
+    omega
+  exact_mod_cast h
+
+theorem level_price (t : ℕ) (ht : 64 ≤ t) :
+    ((precise t ht).slope:ℝ) ≤ coefficient*(precise t ht).x+30*t+1850 := by
+  let Q := precise t ht
+  have ht' := Nat.cast_nonneg (α := ℝ) t
+  have ha : 0 ≤ a := by linarith [comp_price.1]
+  have hb : 0 ≤ b := by linarith [ord_price.1]
+  have hf : (Q.fast:ℝ) ≤ a*((shortBits (t^2)+t:ℕ):ℝ)+1 :=
+    (Nat.ceil_lt_add_one (by positivity)).le
+  have hu : (Q.full:ℝ) ≤ a*((16*t^2+20:ℕ):ℝ)+1 :=
+    (Nat.ceil_lt_add_one (by positivity)).le
+  have hp : (Q.polar:ℝ) ≤ b*((16*t^2+18:ℕ):ℝ)+1 :=
+    (Nat.ceil_lt_add_one (by positivity)).le
+  push_cast at hf hu hp
+  have hq : (Q.slope:ℝ) ≤ 2*Q.fast+Q.full+3*Q.polar+366 := by
+    exact_mod_cast (show Q.slope ≤ 2*Q.fast+Q.full+3*Q.polar+366 by
+      have := Q.sizes
+      have := Q.tax_le
+      unfold Param.slope Param.down
+      omega)
+  have he : coefficient*((Q.x:ℝ)+4) = coefficient*(8*(t:ℝ)^2) :=
+    congrArg (coefficient * ·) (radix t ht)
+  have had : 2*a*(t:ℝ) ≤ 21*t := mul_le_mul_of_nonneg_right
+    (by linarith [comp_price.2] : 2*a ≤ 21) (by positivity)
+  have hel : (entropyBits (t^2):ℝ) ≤ t := by exact_mod_cast room_for_log t ht
+  have hshort := short_upper (t^2)
+  push_cast at hshort
+  change (Q.slope:ℝ) ≤ coefficient*Q.x+30*t+1850
+  unfold coefficient at he ⊢
+  linarith only [hf,hu,hp,hq,he,had,hshort,hel,ht',comp_price.2,ord_price.2]
+
+theorem approach (t : ℕ) (ht : 64 ≤ t) :
+    Shuttle.slope (precise t ht) ≤ coefficient+8/t := by
+  let Q := precise t ht
+  have ht' : (64:ℝ) ≤ t := by exact_mod_cast ht
+  have hx : (0:ℝ) < Q.x := by exact_mod_cast Q.x_pos
+  have he : (Q.x:ℝ)+4 = 8*(t:ℝ)^2 := radix t ht
+  have hsmall : 30*(t:ℝ)+1850 ≤ 8/t*Q.x := by
+    rw [div_mul_eq_mul_div,le_div_iff₀ (by linarith : (0:ℝ) < t)]
+    nlinarith
+  change (Q.slope:ℝ)/Q.x ≤ _
+  rw [div_le_iff₀ hx,add_mul]
+  have hq : (Q.slope:ℝ) ≤ coefficient*Q.x+30*t+1850 := level_price t ht
+  linarith only [hq,hsmall]
+
+def pick (ε : ℝ) := precise (⌈16/ε⌉₊+64) (by omega)
+def logCut (ε : ℝ) :=
+  max (63*((pick ε).x:ℝ)+1) (2*Shuttle.offset (pick ε)/ε)
+
+theorem pick_price (ε : ℝ) (hε : 0 < ε) :
+    Shuttle.slope (pick ε) ≤ coefficient+ε/2 := by
+  have hdiv : 8/((↑(⌈16/ε⌉₊+64:ℕ)):ℝ) ≤ ε/2 := by
+    rw [div_le_iff₀ (by positivity)]
+    have hh := (div_le_iff₀ hε).mp (Nat.le_ceil (16/ε))
+    push_cast
+    linarith
+  exact (approach _ (by omega : 64 ≤ ⌈16/ε⌉₊+64)).trans (by gcongr)
+
+/-- Exact infimum of the schedule prices A/x defined in FaceLayers.
+No lower bound on the sorting problem is asserted. -/
+theorem price_infimum : IsGLB (Set.range Shuttle.slope) coefficient := by
+  constructor
+  · rintro _ ⟨Q,rfl⟩
+    exact (strict_price Q).le
+  · intro c hc
+    by_contra! h
+    have hh : c ≤ Shuttle.slope (pick (c-coefficient)) := hc ⟨_,rfl⟩
+    linarith only [h,hh,pick_price (c-coefficient) (sub_pos.mpr h)]
+
+def overhead (ε : ℝ) := max (Shuttle.offset (pick ε)) (196*(63*((pick ε).x : ℝ)))
+
+/-- Each fixed positive slack, however small, gives a single constant
+overhead for all positive widths. The schedule depends on ε, not on n. -/
+theorem affine_above (ε : ℝ) (hε : 0 < ε) {n : ℕ} (hn : 1 ≤ n) :
+    Achieved n ((coefficient+ε)*Real.logb 2 n+overhead ε) := by
+  have hL : 0 ≤ Real.logb 2 n := Real.logb_nonneg (by norm_num) (by exact_mod_cast hn)
+  rcases lt_or_ge (63*((pick ε).x:ℝ)) (Real.logb 2 n) with h|h
+  · apply (Shuttle.at_log (pick ε) h).weaken
+    exact add_le_add (mul_le_mul_of_nonneg_right
+      ((pick_price ε hε).trans (by linarith)) hL) (le_max_left _ _)
+  · apply (achieved_584 n hn).weaken
+    have hc : 0 ≤ coefficient+ε := by linarith [coefficient_interval.1]
+    have he : 196*(63*((pick ε).x:ℝ)) ≤ overhead ε := le_max_right _ _
+    linarith only [h,hL,he,mul_nonneg hc hL]
+
+def cert_above (ε : ℝ) (hε : 0 < ε) :
+    UpperBoundCertificate (coefficient+ε) (overhead ε) where
+  threshold := 1
+  network _ hn := affine_above ε hε hn
+
+theorem limsup_bound :
+    limsup (fun n : ℕ => (minimum n:ℝ) / Real.logb 2 n) atTop ≤ coefficient :=
+  le_of_forall_pos_le_add fun ε hε => (cert_above ε hε).limsup_bound
+
+theorem epsilon_bound (ε : ℝ) (hε : 0 < ε) {n : ℕ} (hn : logCut ε ≤ Real.logb 2 n) :
+    Achieved n ((coefficient+ε)*Real.logb 2 n) := by
+  have hs := pick_price ε hε
+  obtain ⟨hl,hr⟩ := max_le_iff.mp hn
+  apply (Shuttle.at_log (pick ε) (n := n) (by linarith)).weaken
+  have := (div_le_iff₀ hε).mp hr
+  linarith [mul_le_mul_of_nonneg_right hs (by linarith : 0 ≤ Real.logb 2 n)]
+
+theorem eventual_networks (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, Achieved n ((coefficient+ε)*Real.logb 2 n) := by
+  have h : Tendsto (fun n : ℕ => Real.logb 2 (n:ℝ)) atTop atTop :=
+    (Real.tendsto_logb_atTop (by norm_num : (1:ℝ)<2)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [h.eventually (eventually_ge_atTop (logCut ε))] with n hn
+  exact epsilon_bound ε hε hn
+
+theorem eventual (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, (minimum n:ℝ) ≤ (coefficient+ε)*Real.logb 2 n := by
+  filter_upwards [eventual_networks ε hε] with n hn
+  exact hn.minimum
+
+end
+end AKS701.Separated

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: >-
+  Please cite this formalization and the specific commit you used.
+  Also credit the upstream sorting-network project for its comparator
+  model, foundational lemmas and specification.
+type: software
+title: "Sorting networks below 64: two-step compression with separate endpoint bounds"
+authors:
+  - family-names: "El Ferchichi"
+    given-names: "Hafedh"
+repository-code: "https://github.com/helferchichi/sorting-networks-below-64"
+abstract: >-
+  Lean 4 proofs of an asymptotic upper coefficient of approximately
+  63.8680721302 for the depth of fixed comparator sorting networks.
+  The formalization includes an all-width estimate at the exact
+  coefficient and sixteen explicit overhead and cutoff pairs.
+keywords:
+  - sorting networks
+  - parallel algorithms
+  - formal verification
+  - Lean 4
+references:
+  - type: software
+    title: "Sorting-network depth bounds in Lean"
+    authors:
+      - name: "VarunVejalla/sorting-network contributors"
+    repository-code: "https://github.com/VarunVejalla/sorting-network"
+    commit: "6ac53d34ba032c960a82e66a4ba50eb5276273fd"
+    license: Apache-2.0

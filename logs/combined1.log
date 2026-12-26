@@ -1,0 +1,38 @@
+++ date -u
+Fri Dec 25 19:36:06 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ lake build
+⚠ [3260/3293] Replayed AKS701.Cuts
+warning: AKS701/Cuts.lean:24:27: unused variable `hc`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3578/3635] Replayed AKS701.CertCorner
+warning: AKS701/CertCorner.lean:57:8: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: AKS701/CertCorner.lean:57:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [3583/3635] Replayed AKS701.BitPrices
+warning: AKS701/BitPrices.lean:51:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3589/3635] Replayed AKS701.FusionRate
+warning: AKS701/FusionRate.lean:36:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [3632/3635] Built AKS701.Branch (12s)
+✔ [3633/3635] Built AKS701.FineAudit (71s)
+✔ [3634/3635] Built AKS701 (5.2s)
+Build completed successfully (3635 jobs).
+
+real	1m50.109s
+user	1m29.797s
+sys	0m19.987s
+++ rc=0
+++ echo 'Combined build exit: 0'
+Combined build exit: 0
+++ date -u
+Fri Dec 25 19:37:57 UTC 2026
+++ exit 0

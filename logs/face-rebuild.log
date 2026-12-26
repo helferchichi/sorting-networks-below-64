@@ -1,0 +1,35 @@
+Sat Dec 26 00:07:28 UTC 2026
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+bash review/recheck_face.sh
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+Dependencies: 222 earlier project modules, plus external packages.
+Building 16 separated-support modules and the root with no access through LEAN_PATH to the original project build.
+Compiling AKS701.FaceLaw
+Compiling AKS701.FacePrice
+AKS701/FacePrice.lean:40:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Compiling AKS701.FaceDefs
+Compiling AKS701.FaceData
+Compiling AKS701.FaceTools
+Compiling AKS701.FaceInterp
+Compiling AKS701.FaceCorner
+Compiling AKS701.FaceEdge
+Compiling AKS701.FaceCover
+Compiling AKS701.FaceClock
+Compiling AKS701.FacePacket
+Compiling AKS701.FaceLayers
+Compiling AKS701.FaceRate
+Compiling AKS701.FaceBounds
+Compiling AKS701.FaceEnvelope
+Compiling AKS701.FaceAudit
+AKS701/FaceAudit.lean:31:2: warning: exponent 29508 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+AKS701/FaceAudit.lean:45:2: warning: exponent 121372 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+Compiling AKS701
+PASS: all 16 separated-support modules, including the 36 guards in FaceAudit, and the package root recompiled.
+
+real	5m42.353s
+user	5m48.369s
+sys	0m26.862s
+Exit status: 0
+Sat Dec 26 00:13:11 UTC 2026

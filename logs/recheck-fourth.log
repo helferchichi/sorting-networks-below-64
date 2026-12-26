@@ -1,0 +1,24 @@
+Fri Dec 25 20:07:25 UTC 2026
+bash review/recheck_fourth.sh
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+Dependencies: 186 earlier project modules, plus external packages.
+Building 11 fourth-stage modules and the root with no access through LEAN_PATH to the original project build.
+Compiling AKS701.FineCharge
+Compiling AKS701.FinePotential
+Compiling AKS701.FineClock
+Compiling AKS701.FinePacket
+Compiling AKS701.FineLayers
+Compiling AKS701.FineRate
+Compiling AKS701.FineFloor
+Compiling AKS701.FineEnvelope
+Compiling AKS701.FineBounds
+Compiling AKS701.Branch
+Compiling AKS701.FineAudit
+Compiling AKS701
+PASS: all 11 fourth-stage modules, including the 33 guards in FineAudit, and the package root recompiled.
+
+real	3m44.474s
+user	3m25.860s
+sys	0m18.579s
+Fourth-stage recompile exit status: 0
+Fri Dec 25 20:11:09 UTC 2026

@@ -1,0 +1,8 @@
+++ bash review/check_axioms.sh
+PASS: 353 distinct reports match Verify.lean, including 2 propext-only certificates.
+++ bash review/check_axioms.sh --fine
+PASS: 118 distinct reports match VerifyFine.lean, including 0 propext-only certificates.
+++ rc=0
+++ echo 'Joint axiom audit exit status: 0'
+Joint axiom audit exit status: 0
+++ exit 0

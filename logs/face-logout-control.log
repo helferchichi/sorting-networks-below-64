@@ -1,0 +1,14 @@
+Shell control for the status of the outer command runner. No Lean command is run here.
+Command:
+set -euo pipefail; set -x; rc=0; true || rc=$?; echo "Control only, no Lean processes. true returned: $rc"; exit "$rc"
+Standard output:
+Control only, no Lean processes. true returned: 0
+Standard error:
+++ rc=0
+++ true
+++ echo 'Control only, no Lean processes. true returned: 0'
+++ exit 0
++++ '[' 1 = 1 ']'
++++ '[' -x /usr/bin/clear_console ']'
++++ /usr/bin/clear_console -q
+Outer exit status: 1

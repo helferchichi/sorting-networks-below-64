@@ -1,0 +1,71 @@
+name: Verify Lean proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fresh_replay:
+        description: Replay all dependencies in a fresh Lean environment after the build
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check source manifest and saved reports
+        run: bash review/check_saved.sh
+
+      - name: Regenerate certificate data and check all depth tables
+        run: bash review/check_numbers.sh
+
+      - name: Install elan 4.5.0 from the checksummed Linux release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz \
+            -o elan.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch only the required Mathlib cache
+        run: bash review/cache.sh
+
+      - name: Build the library and check axiom reports and the upstream specification
+        run: bash review/verify.sh
+
+      - name: Check the supplementary analyses and the exhaustive generator
+        run: |
+          bash review/check_limit.sh
+          bash review/check_generator.sh
+
+      - name: Replay in a fresh Lean environment
+        if: github.event_name == 'workflow_dispatch' && inputs.fresh_replay
+        run: lake env leanchecker --verbose --fresh AKS701.FaceAudit
+
+      - name: Reject changes to tracked source files during checking
+        run: git diff --exit-code HEAD --

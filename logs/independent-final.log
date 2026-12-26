@@ -1,0 +1,67 @@
+++ date -u
+Fri Dec 25 19:20:14 UTC 2026
+++ python3 --version
+Python 3.14.8
+++ cmp - AKS701/CertData.lean
+++ python3 -B research/emit_compression.py
+band 1 (1125899906842624, 2251799813685248) cells 387 depth 14
+band 2 (562949953421312, 1125899906842624) cells 237 depth 12
+band 3 (281474976710656, 562949953421312) cells 233 depth 13
+band 4 (140737488355328, 281474976710656) cells 200 depth 13
+band 5 (70368744177664, 140737488355328) cells 97 depth 11
+band 6 (35184372088832, 70368744177664) cells 69 depth 9
+band 7 (17592186044416, 35184372088832) cells 40 depth 8
+band 8 (8796093022208, 17592186044416) cells 36 depth 8
+band 9 (4398046511104, 8796093022208) cells 23 depth 6
+band 10 (2199023255552, 4398046511104) cells 27 depth 7
+band 11 (1099511627776, 2199023255552) cells 28 depth 7
+band 12 (549755813888, 1099511627776) cells 27 depth 7
+band 13 (274877906944, 549755813888) cells 28 depth 7
+band 14 (137438953472, 274877906944) cells 29 depth 8
+band 15 (68719476736, 137438953472) cells 32 depth 8
+band 16 (34359738368, 68719476736) cells 34 depth 8
+band 17 (17179869184, 34359738368) cells 36 depth 8
+band 18 (8589934592, 17179869184) cells 17 depth 8
+band 19 (4294967296, 8589934592) cells 22 depth 9
+band 20 (2147483648, 4294967296) cells 41 depth 9
+band 21 (1073741824, 2147483648) cells 42 depth 9
+band 22 (536870912, 1073741824) cells 43 depth 9
+band 23 (268435456, 536870912) cells 46 depth 9
+band 24 (134217728, 268435456) cells 49 depth 9
+band 25 (67108864, 134217728) cells 54 depth 9
+band 26 (33554432, 67108864) cells 57 depth 9
+band 27 (16777216, 33554432) cells 60 depth 9
+band 28 (8388608, 16777216) cells 64 depth 10
+band 29 (4194304, 8388608) cells 70 depth 10
+band 30 (2097152, 4194304) cells 79 depth 10
+band 31 (1048576, 2097152) cells 87 depth 10
+band 32 (524288, 1048576) cells 90 depth 10
+band 33 (262144, 524288) cells 93 depth 10
+band 34 (131072, 262144) cells 98 depth 10
+band 35 (65536, 131072) cells 98 depth 10
+band 36 (32768, 65536) cells 97 depth 10
+band 37 (16384, 32768) cells 96 depth 10
+band 38 (8192, 16384) cells 96 depth 10
+band 39 (4096, 8192) cells 64 depth 9
+band 40 (2048, 4096) cells 48 depth 9
+band 41 (1024, 2048) cells 47 depth 8
+band 42 (512, 1024) cells 45 depth 8
+band 43 (256, 512) cells 43 depth 8
+total cells: 3209
+++ python3 -B research/emit_ordering.py
+++ cmp - AKS701/PolarData.lean
+++ python3 -B research/contraction.py
+Small densities: both rational support checks passed.
+Old test fails at theta=93461/100000, (p,d)=(665,442)/16384; corresponding price must exceed 1026043/15625.
+New test fails at theta=93437777/100000000, (p,d)=(973,639)/16384; corresponding price must exceed 65223589/1000000.
+Ordering: 338 closed cells.
+Compression: 43 bands, 3209 closed cells, 12836 corner tests.
+PASS: independent rational checks. See Lean for soundness and network transfer.
+
+real	0m9.088s
+user	0m8.908s
+sys	0m0.041s
+++ date -u
+Fri Dec 25 19:20:28 UTC 2026
+++ echo 'PASS: witness regeneration and independent inequalities.'
+PASS: witness regeneration and independent inequalities.

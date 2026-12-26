@@ -1,0 +1,11 @@
+# These sources must round-trip byte-for-byte against SHA256SUMS.
+* text=auto eol=lf
+AKS/** linguist-vendored
+review/UpperBoundContrib/Spec.lean linguist-vendored
+review/UpperBoundContrib/FromCertificate.lean linguist-vendored
+review/UpperBoundContrib/Axioms.lean linguist-vendored
+AKS701/CertData.lean linguist-generated
+AKS701/PolarData.lean linguist-generated
+AKS701/TwoData.lean linguist-generated
+AKS701/FaceData.lean linguist-generated
+logs/** linguist-generated

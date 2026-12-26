@@ -1,0 +1,162 @@
+import AKS701.CertTools
+
+/-! After writing d=pt, divide the entropy terms by p. The new
+power has a negative correction; edge_a retains its cancellation
+between numerator and denominator. Two rational supporting lines
+then handle all w = -log p ≥ 30 and t in [0,1]. -/
+namespace AKS701.Law.Cert
+open Real
+noncomputable section
+set_option maxHeartbeats 4500000
+variable {p t x w : ℝ}
+
+def D : ℝ := 0.999999
+def edgeA (t : ℝ) := R (1-t)+R (1+t)
+def topB (t w : ℝ) :=
+  (80+50*t)*w+65*h (1-t)+15*h (1+t)+50*h (2*t)+58+50*t+0.0000006
+def botK (t w : ℝ) := 65*w+54*0.99999999-50*t*0.693147181
+
+theorem log_at {z u : ℕ} (hg : good z = true) (hu : 1000000000*hi z ≤ u*Q) (hx : 0 ≤ x) :
+    h x ≤ -x + v z + x*((u:ℝ)/1000000000) := by
+  have h₁ := tangent hx (good_pos hg)
+  have h₂ : v (hi z) ≤ (u:ℝ)/1000000000 := by
+    rw [v,div_le_div_iff₀ qp (by norm_num)]
+    rw [mul_comm]; exact_mod_cast hu
+  have h₃ := (log_bounds hg).2.trans h₂
+  linarith only [h₁,mul_le_mul_of_nonneg_left h₃ hx]
+
+theorem edgeA_nn (ht : valid t) : 0 ≤ edgeA t :=
+  add_nonneg (R_nn ht.flip.1) (R_nn (by linarith [ht.1]))
+
+theorem edge_slope (ht : valid t) : edgeA t * (80+50*t) ≤ 4*θ₀^2*D*65 := by
+  have h₁ := young (g := 70.24636) (c := 97.23444) (e := 2.075959) ht.flip.1
+    (by norm_num) (by norm_num) (by norm_num)
+  have h₂ := young (g := 70.24636) (c := 47.23444) (e := 25.982645) (x := 1+t)
+    (by linarith [ht.1]) (by norm_num) (by norm_num) (by norm_num)
+  apply product (g := 70.24636) (t := 252.527484) (by norm_num) (edgeA_nn ht)
+  · unfold edgeA; linarith only [h₁,h₂]
+  · norm_num [θ₀,D]
+
+theorem edge_start (ht : valid t) :
+    edgeA t * topB t 30 ≤ 4*θ₀^2*D*botK t 30 := by
+  have h₁ := young (g := 2100.70523) (c := 2760.17613) (e := 74.498253) ht.flip.1
+    (by norm_num) (by norm_num) (by norm_num)
+  have h₂ := young (g := 2100.70523) (c := 1415.77661) (e := 770.802834) (x := 1+t)
+    (by linarith [ht.1]) (by norm_num) (by norm_num) (by norm_num)
+  have h₃ := log_at (z := 1916006058479380246302910297367) (u := 2359511172)
+    (by decide +kernel) (by decide +kernel) ht.flip.1
+  have h₄ := log_at (z := 19324406574411980300795796137333) (u := 48385107) (x := (1+t)/2)
+    (by decide +kernel) (by decide +kernel) (by linarith [ht.1])
+  have h₅ := log_at (z := 18366403545172290177644340988649) (u := 99230897)
+    (by decide +kernel) (by decide +kernel) ht.1
+  norm_num only [v,Q,Nat.cast_ofNat] at h₃ h₄ h₅
+  have hl : 0.69314718 ≤ log 2 := by linarith [log_two_gt_d9]
+  have he : h (1+t) = 2*h ((1+t)/2)-(1+t)*log 2 := by
+    have := h_twice ((1+t)/2); rw [mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)] at this; exact this
+  apply product (g := 2100.70523) (t := 7668.227304-66.830806*t) (by norm_num) (edgeA_nn ht)
+  · rw [edgeA,topB,he,h_twice]
+    linarith only [h₁,h₂,h₃,h₄,h₅,hl,mul_le_mul_of_nonneg_right hl ht.1,ht.1,ht.2]
+  · unfold botK D θ₀
+    linarith only [ht.1,ht.2,mul_nonneg ht.1 ht.flip.1]
+
+theorem edge_linear (ht : valid t) (hw : 30 ≤ w) :
+    edgeA t * topB t w ≤ 4*θ₀^2*D*botK t w := by
+  have h₁ := mul_le_mul_of_nonneg_right (edge_slope ht) (sub_nonneg.mpr hw)
+  have h₂ := edge_start ht
+  unfold topB botK at h₂ ⊢
+  linarith only [h₁,h₂]
+
+theorem edge_log (hp : 0 < p) (hp' : p ≤ 1/17592186044416) : 30 ≤ -log p := by
+  have h₁ := log_le_log hp hp'
+  rw [show (1:ℝ)/17592186044416 = (2^44:ℝ)⁻¹ by norm_num,log_inv,log_pow] at h₁
+  push_cast at h₁
+  linarith [log_two_gt_d9]
+
+theorem edge_k (ht : valid t) (hp : 0 < p) (hp' : p ≤ 0.00000001) :
+    p*botK t (-log p) ≤ K p (p*t) := by
+  have h₁ : 0 < 1-p := by linarith
+  have h₂ := mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos h₁) h₁.le
+  have h₃ : log 2 ≤ 0.693147181 := by linarith [log_two_lt_d9]
+  have h₄ := mul_le_mul_of_nonneg_left h₃ (mul_nonneg hp.le ht.1)
+  have h₅ := mul_le_mul_of_nonneg_left hp' hp.le
+  unfold K H X h botK
+  linarith only [h₂,h₄,h₅,sq_nonneg (p*(1-p))]
+
+theorem edge_a (ht : valid t) (hp : 0 < p) (hp' : p ≤ 0.00000001) (hs : Split p (p*t)) :
+    D*first p (p*t) ≤ A₀ p*edgeA t := by
+  have hv := hs.valid
+  have hr := R_nn hp.le
+  have hlow : R (X (p-p*t)) + R (X (p+p*t)) ≤ R p*edgeA t := by
+    have h₁ := R_mono hs.low.X_nn (hs.low.X_rare.trans (min_le_left _ _))
+    have h₂ := R_mono hs.high.X_nn (hs.high.X_rare.trans (min_le_left _ _))
+    rw [edgeA,mul_add,← R_mul hp.le ht.flip.1,← R_mul hp.le (by linarith [ht.1] : 0 ≤ 1+t),
+      show p*(1-t) = p-p*t by ring,show p*(1+t) = p+p*t by ring]
+    exact add_le_add h₁ h₂
+  have he₁ : 1 ≤ edgeA t := by
+    have hl : 1 ≤ R (1+t) := one_le_rpow (by linarith [ht.1]) (by norm_num)
+    exact hl.trans (le_add_of_nonneg_left (R_nn ht.flip.1))
+  have he₂ : edgeA t ≤ 2 := by
+    unfold edgeA
+    linarith only [R_tangent ht.flip.1,R_tangent (by linarith [ht.1] : 0 ≤ 1+t)]
+  have hmin (x : ℝ) (hx : valid x) : x ≤ R x := by
+    have h := rpow_le_rpow_of_exponent_ge' hx.1 hx.2 (by norm_num : (0:ℝ) ≤ 7/9)
+      (by norm_num : (7:ℝ)/9 ≤ 1)
+    rw [rpow_one] at h; exact h
+  have haf : 0.99999999*R p ≤ R (X p) := by
+    rw [X,R_mul hp.le hv.flip.1,mul_comm]
+    exact mul_le_mul_of_nonneg_left ((show 0.99999999 ≤ 1-p by linarith).trans
+      (hmin _ hv.flip)) hr
+  have hgap : 0.00000099*p ≤ R (X p)-D*R p := by
+    unfold D; linarith only [haf,hmin p hv]
+  have h₁ := hgap.trans (le_mul_of_one_le_right ((by positivity : 0 ≤ 0.00000099*p).trans hgap) he₁)
+  have h₂ := mul_le_mul (hv.X_rare.trans (min_le_left _ _)) he₂ (edgeA_nn ht) hp.le
+  have h₃ : 1.99999996*p ≤ X (p-p*t)+X (p+p*t) := by
+    unfold X; linarith only [pow_le_pow_left₀ hs.1 hs.2.1 2,mul_le_mul_of_nonneg_left hp' hp.le]
+  change D*(R (X (p-p*t))-3*X (p-p*t)/8+(R (X (p+p*t))-3*X (p+p*t)/8)) ≤
+    (R (X p)-3*X p/8)*edgeA t
+  unfold D at h₁ ⊢
+  linarith only [h₁,h₂,h₃,hlow,hp]
+
+theorem edge_b (hp : 0 < p) (hp' : p ≤ 0.00000001) (hs : Split p (p*t)) :
+    second p (p*t) ≤ p*topB t (-log p) := by
+  have h₁ := tangent hs.low.flip.1 (show (0:ℝ)<1 by norm_num)
+  have h₂ := tangent hs.high.flip.1 (show (0:ℝ)<1 by norm_num)
+  rw [log_one] at h₁ h₂
+  have h₃ := pow_le_pow_left₀ hs.1 hs.2.1 2
+  have h₄ := mul_le_mul_of_nonneg_left hp' hp.le
+  have h₅ : h (p-p*t) = (1-t)*h p+p*h (1-t) := by
+    rw [← h_mul]; congr 1; ring
+  have h₆ : h (p+p*t) = (1+t)*h p+p*h (1+t) := by
+    rw [← h_mul]; congr 1; ring
+  have h₇ : h (2*(p*t)) = (2*t)*h p+p*h (2*t) := by
+    rw [← h_mul]; congr 1; ring
+  have h₈ := pow_le_pow_left₀ hs.low.X_nn (hs.low.X_rare.trans (min_le_left _ _)) 2
+  have h₉ := pow_le_pow_left₀ hs.high.X_nn (hs.high.X_rare.trans (min_le_left _ _)) 2
+  rw [second,topB,h₅,h₆,h₇,show h p = -p*log p from rfl]
+  unfold X at h₈ h₉ ⊢
+  linarith only [h₁,h₂,h₃,h₄,h₈,h₉]
+
+theorem edge (ht : valid t) (hp : 0 < p) (hp' : p ≤ 1/17592186044416) : Goal p (p*t) := by
+  have hw := edge_log hp hp'
+  have hD : 0 < D := by norm_num [D]
+  have hl : 0 ≤ botK t (-log p) := by unfold botK; linarith [ht.2]
+  have hsmall : p ≤ 0.00000001 := by linarith
+  have hs : Split p (p*t) :=
+    ⟨mul_nonneg hp.le ht.1,mul_le_of_le_one_right hp.le ht.2,
+      (mul_le_of_le_one_right hp.le ht.2).trans (by linarith)⟩
+  have hk := edge_k ht hp hsmall
+  have ha := hs.valid.A_nn
+  unfold Goal
+  rcases le_total (second p (p*t)) 0 with hb|hb
+  · have ha' : 0 ≤ first p (p*t) := add_nonneg hs.low.A_nn hs.high.A_nn
+    exact (mul_nonpos_of_nonneg_of_nonpos ha' hb).trans
+      (mul_nonneg (by positivity) ((mul_nonneg hp.le hl).trans hk))
+  apply le_of_mul_le_mul_left _ hD
+  rw [← mul_assoc D]
+  apply (mul_le_mul (edge_a ht hp hsmall hs) (edge_b hp hsmall hs) hb
+    (mul_nonneg ha (edgeA_nn ht))).trans
+  have h₁ := mul_le_mul_of_nonneg_left (edge_linear ht hw) (mul_nonneg ha hp.le)
+  have h₂ := mul_le_mul_of_nonneg_left hk (by positivity : 0 ≤ 4*θ₀^2*D*A₀ p)
+  linarith only [h₁,h₂]
+end
+end AKS701.Law.Cert

@@ -1,0 +1,16 @@
+++ date -u
+Fri Dec 25 22:58:08 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ lake env leanchecker --verbose --fresh AKS701.TwoAudit
+replaying AKS701.TwoAudit with --fresh
+
+real	18m39.855s
+user	16m41.533s
+sys	0m14.911s
+++ rc=0
+++ echo 'Full replay exit: 0'
+Full replay exit: 0
+++ date -u
+Fri Dec 25 23:16:48 UTC 2026
+++ exit 0

@@ -1,0 +1,762 @@
+Fri Dec 25 23:41:01 UTC 2026
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+lake env lean VerifyFace.lean
+def AKS701.Law.θ₃ : ℝ :=
+29144819 / 31250000
+def AKS701.Law.Two.A₂ : ℝ → ℝ :=
+fun p => AKS701.Law.X p ^ (3 / 4) - 12 * AKS701.Law.X p / 125
+def AKS701.Law.Two.Y₂ : ℝ → ℝ :=
+fun p => (203 * AKS701.Law.H p - 306 * AKS701.Law.X p + 48 * AKS701.Law.X p ^ 2) / 500
+def AKS701.Law.Two.memo : ℝ → ℝ → ℝ :=
+fun p e => min e (16 * AKS701.Law.X p / 25)
+def AKS701.Law.Two.base : ℝ → ℝ → ℝ :=
+fun p e => AKS701.Law.Two.Y₂ p + 18 * AKS701.Law.Two.memo p e / 500
+def AKS701.Law.Two.W₂ : ℝ → ℝ → ℝ → ℝ :=
+fun p C e => √(AKS701.Law.Two.A₂ p * (AKS701.Law.Two.base p e + C))
+def AKS701.Law.Two.price : ℝ → ℝ → ℝ :=
+fun p d => 2 * d / (2 * p + d)
+def AKS701.Law.Two.charge : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun p d l r => AKS701.Law.Two.price (1 - p) d * l + AKS701.Law.Two.price p d * r
+def AKS701.Law.Two.Sharp.Score : ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun p d l r q =>
+  (AKS701.Law.Two.A₂ (p - d) + AKS701.Law.Two.A₂ (p + d)) *
+      (AKS701.Law.Two.Y₂ (p - d) + AKS701.Law.Two.Y₂ (p + d) + 18 * (l + r) / 500 + AKS701.Law.B₀ p d - q) ≤
+    4 * AKS701.Law.θ₃ ^ 2 * AKS701.Law.Two.A₂ p * (AKS701.Law.Two.base p d + AKS701.Law.H p - d * Real.log 2 - q / 2)
+def AKS701.Law.Two.Sharp.TestAt : ℝ → ℝ → Prop :=
+fun p d =>
+  ∀ (l r : ℝ),
+    0 ≤ l →
+      l ≤ 16 * AKS701.Law.X (p - d) / 25 →
+        0 ≤ r →
+          r ≤ 16 * AKS701.Law.X (p + d) / 25 → ∃ q ≤ AKS701.Law.Two.charge p d l r, AKS701.Law.Two.Sharp.Score p d l r q
+def AKS701.Law.Two.Sharp.Test : Prop :=
+∀ (p d : ℝ), AKS701.Law.Split p d → AKS701.Law.Two.Sharp.TestAt p d
+def AKS701.Law.Two.Sharp.Cert.Paid : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun p d l y => ∃ q ≤ AKS701.Law.Two.charge p d l y, AKS701.Law.Two.Sharp.Score p d l y q
+def AKS701.Law.Two.Sharp.Cert.Pt : ℝ → ℝ → ℝ → ℝ → Prop :=
+fun g p w k =>
+  AKS701.Law.valid p ∧ ∀ (u : ℝ), 0 ≤ u → u * w ≤ u ^ 2 * AKS701.Law.Two.A₂ p + 4 * g * AKS701.Law.θ₃ ^ 2 * k
+def AKS701.Law.Two.Sharp.Cert.run : ℕ → ℕ → ℕ → ℕ → AKS701.Law.Two.Sharp.Cert.Cover → Bool :=
+fun i j s t x =>
+  AKS701.Law.Two.Sharp.Cert.Cover.brecOn (motive := fun x => ℕ → ℕ → ℕ → ℕ → Bool) x
+    (fun x f i j s t =>
+      (match (motive :=
+          (x : AKS701.Law.Two.Sharp.Cert.Cover) →
+            AKS701.Law.Two.Sharp.Cert.Cover.below (motive := fun x => ℕ → ℕ → ℕ → ℕ → Bool) x → Bool)
+          x with
+        | AKS701.Law.Two.Sharp.Cert.Cover.leaf r => fun x =>
+          AKS701.Law.Two.Sharp.Cert.sideOK r false i j s t && AKS701.Law.Two.Sharp.Cert.sideOK r true i j s t
+        | AKS701.Law.Two.Sharp.Cert.Cover.pair r w => fun x =>
+          AKS701.Law.Two.Sharp.Cert.sideOK r false i j s t && AKS701.Law.Two.Sharp.Cert.sideOK w true i j s t
+        | AKS701.Law.Two.Sharp.Cert.Cover.vert m l r => fun x => x.1.1 i m s t && x.2.1 m j s t
+        | AKS701.Law.Two.Sharp.Cert.Cover.horiz m l r => fun x => x.1.1 i j s m && x.2.1 i j m t)
+        f)
+    i j s t
+def AKS701.Law.Two.β : ℝ :=
+89 / 99
+def AKS701.Law.Two.T : ℝ → ℝ → ℝ :=
+fun p c => 8388608 * (AKS701.Law.rare p + c) ^ AKS701.Law.Two.β
+def AKS701.Law.Two.best : ℝ → ℝ → ℝ → ℝ :=
+fun p c d => min (AKS701.Law.Two.W₂ p c d) (AKS701.Law.Two.T p c)
+structure AKS701.Law.Two.Swaps {A : Type} [Fintype A] [DecidableEq A] (C E : AKS701.Law.Bits A → ℝ)
+  (bad : Bool → AKS701.Law.Bits A → Finset A) : Prop
+number of parameters: 6
+fields:
+  AKS701.Law.Two.Swaps.nonneg : ∀ (x : AKS701.Law.Bits A), 0 ≤ E x
+  AKS701.Law.Two.Swaps.label : ∀ (b : Bool) (x : AKS701.Law.Bits A), ∀ i ∈ bad b x, x i = b
+  AKS701.Law.Two.Swaps.step : ∀ (b : Bool) (x : AKS701.Law.Bits A),
+      ∀ i ∈ bad b x,
+        ∃ y,
+          AKS701.Law.num y = AKS701.Law.num x ∧
+            C y = C x ∧ E y = E x ∧ (bad b y).card < (bad b x).card ∧ ∀ (j : A), j ≠ i → x j = b → y j = b
+  AKS701.Law.Two.Swaps.tilt : ∀ (b : Bool) (r : ℝ),
+      0 ≤ r →
+        ∑ x, AKS701.Law.Two.wtC C x * AKS701.Law.Two.boost E (AKS701.Law.Two.factorLog r) x * r ^ (bad b x).card =
+          AKS701.Law.mass C
+constructor:
+  AKS701.Law.Two.Swaps.mk {A : Type} [Fintype A] [DecidableEq A] {C E : AKS701.Law.Bits A → ℝ}
+    {bad : Bool → AKS701.Law.Bits A → Finset A} (nonneg : ∀ (x : AKS701.Law.Bits A), 0 ≤ E x)
+    (label : ∀ (b : Bool) (x : AKS701.Law.Bits A), ∀ i ∈ bad b x, x i = b)
+    (step :
+      ∀ (b : Bool) (x : AKS701.Law.Bits A),
+        ∀ i ∈ bad b x,
+          ∃ y,
+            AKS701.Law.num y = AKS701.Law.num x ∧
+              C y = C x ∧ E y = E x ∧ (bad b y).card < (bad b x).card ∧ ∀ (j : A), j ≠ i → x j = b → y j = b)
+    (tilt :
+      ∀ (b : Bool) (r : ℝ),
+        0 ≤ r →
+          ∑ x, AKS701.Law.Two.wtC C x * AKS701.Law.Two.boost E (AKS701.Law.Two.factorLog r) x * r ^ (bad b x).card =
+            AKS701.Law.mass C) :
+    AKS701.Law.Two.Swaps C E bad
+def AKS701.Law.Two.Reserve : {A : Type} → [Fintype A] → [DecidableEq A] → (AKS701.Law.Bits A → ℝ) → ℝ → ℝ → Prop :=
+fun {A} [Fintype A] [DecidableEq A] C R η => AKS701.Law.mass C ≤ Real.exp (AKS701.Law.N A * η - 7 * Real.log (R + 1))
+def AKS701.Law.Two.Closure : ℝ → Prop :=
+fun θ =>
+  ∀ {η p d u v C l r : ℝ},
+    0 ≤ η →
+      AKS701.Law.Split p d →
+        0 ≤ u →
+          0 ≤ v →
+            0 ≤ l →
+              0 ≤ r →
+                C = AKS701.Law.I p d + (u + v) / 2 →
+                  C + AKS701.Law.Two.charge p d l r / 2 + d * Real.log 2 ≤ AKS701.Law.H p + η →
+                    u ≤ AKS701.Law.H (p - d) + η →
+                      v ≤ AKS701.Law.H (p + d) + η →
+                        AKS701.Law.Two.best (p - d) u l + AKS701.Law.Two.best (p + d) v r ≤
+                          2 * (θ * AKS701.Law.Two.best p C d + √η)
+structure AKS701.Law.Two.Packed {A : Type} [Fintype A] [DecidableEq A] (a : ℕ) (R θ η : ℝ) (C E : AKS701.Law.Bits A → ℝ)
+  (bad : Bool → AKS701.Law.Bits A → Finset A) (f : AKS701.Law.Bits A → AKS701.Law.Bits A)
+  (s : Finset (AKS701.Law.Bits A)) : Prop
+number of parameters: 12
+fields:
+  AKS701.Law.Two.Packed.net : AKS701.Law.Net a f
+  AKS701.Law.Two.Packed.mass : AKS701.Law.Two.Reserve C R η
+  AKS701.Law.Two.Packed.swaps : AKS701.Law.Two.Swaps C E bad
+  AKS701.Law.Two.Packed.lo : ∀ (x : AKS701.Law.Bits A), 0 ≤ C x
+  AKS701.Law.Two.Packed.hi : ∀ (x : AKS701.Law.Bits A),
+      C x + 18 * AKS701.Law.Two.memo (AKS701.Law.dens x) (E x) / 500 ≤ AKS701.Law.H (AKS701.Law.dens x) + η
+  AKS701.Law.Two.Packed.count : s.card ≤ 2 ^ 2 ^ a
+  AKS701.Law.Two.Packed.cover : ∀ (x : AKS701.Law.Bits A),
+      ∃ z ∈ s,
+        AKS701.Law.CloseCount x z ∧
+          AKS701.Law.ham (f x) z ≤
+            AKS701.Law.N A * AKS701.Law.radius a θ η (AKS701.Law.Two.best (AKS701.Law.dens x) (C x) (E x))
+constructor:
+  AKS701.Law.Two.Packed.mk {A : Type} [Fintype A] [DecidableEq A] {a : ℕ} {R θ η : ℝ} {C E : AKS701.Law.Bits A → ℝ}
+    {bad : Bool → AKS701.Law.Bits A → Finset A} {f : AKS701.Law.Bits A → AKS701.Law.Bits A}
+    {s : Finset (AKS701.Law.Bits A)} (net : AKS701.Law.Net a f) (mass : AKS701.Law.Two.Reserve C R η)
+    (swaps : AKS701.Law.Two.Swaps C E bad) (lo : ∀ (x : AKS701.Law.Bits A), 0 ≤ C x)
+    (hi :
+      ∀ (x : AKS701.Law.Bits A),
+        C x + 18 * AKS701.Law.Two.memo (AKS701.Law.dens x) (E x) / 500 ≤ AKS701.Law.H (AKS701.Law.dens x) + η)
+    (count : s.card ≤ 2 ^ 2 ^ a)
+    (cover :
+      ∀ (x : AKS701.Law.Bits A),
+        ∃ z ∈ s,
+          AKS701.Law.CloseCount x z ∧
+            AKS701.Law.ham (f x) z ≤
+              AKS701.Law.N A * AKS701.Law.radius a θ η (AKS701.Law.Two.best (AKS701.Law.dens x) (C x) (E x))) :
+    AKS701.Law.Two.Packed a R θ η C E bad f s
+def AKS701.Shuttle.entropyBits : ℕ → ℕ :=
+fun h => Nat.clog 2 (8 * h + 1)
+def AKS701.Shuttle.tailBits : ℕ → ℕ :=
+fun h => (160 * h + 79 * AKS701.Shuttle.entropyBits h + 197) / 198 + 23
+def AKS701.Shuttle.liftBits : ℕ → ℕ :=
+fun h => min h (AKS701.Shuttle.tailBits h)
+def AKS701.Shuttle.shortBits : ℕ → ℕ :=
+fun h => 8 * h + AKS701.Shuttle.liftBits h + 15
+def AKS701.Shuttle.Box : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun h f u p => 174 * h ≤ 2 * f ∧ f ≤ 93 * h + 196 ∧ 159 * h ≤ u ∧ u ≤ 165 * h + 207 ∧ 58 * h ≤ p ∧ p ≤ 59 * h + 67
+def AKS701.Shuttle.Grouped.Checks : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun h f u p v r =>
+  8 ≤ h ∧
+    AKS701.Shuttle.Box h f u p ∧
+      0 < v ∧
+        (3 * (h + 5)) ^ v ≤ 2 ^ r ∧
+          9938703269509899 * (AKS701.Shuttle.shortBits h * (2 * v) + r) ≤ f * (2 * v) * 1000000000000000 ∧
+            9938703269509899 * (16 * h + 20) ≤ u * 1000000000000000 ∧
+              3684240034975649 * (16 * h + 18) ≤ p * 1000000000000000
+def AKS701.Shuttle.Grouped.Pays : AKS701.Shuttle.Param → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun Z a b c k =>
+  0 < b ∧
+    b * Z.slope ≤ a * Z.x ∧
+      b * (Z.slope * k + (Z.fixed + Z.slope) * Z.x) ≤ a * Z.x * k + b * c * Z.x ∧ (63 * Z.x < k ∨ 196 * (63 * Z.x) ≤ c)
+def AKS701.Separated.a : ℝ :=
+AKS701.Grouped.cost AKS701.Law.θ₃
+def AKS701.Separated.coefficient : ℝ :=
+416 / 99 * AKS701.Separated.a + 6 * AKS701.Grouped.b
+def AKS701.Separated.CellOK : AKS701.Shuttle.Param → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun Q a b d e => 64 ≤ d ∧ AKS701.Shuttle.Grouped.Pays Q a b 0 (Q.x * d) ∧ b * (Q.slope * d + Q.fixed) ≤ a * e
+def AKS701.Separated.Row : ℕ → ℝ → ℝ → ℝ → ℕ → Prop :=
+fun n d c B k => d ≤ c * Real.logb 2 ↑n + B ∧ (2 ^ k ≤ n → d ≤ c * Real.logb 2 ↑n)
+def AKS701.Separated.Table : ℕ → ℝ → Prop :=
+fun n d =>
+  AKS701.Second.Table n d ∧
+    (n ≤ 2 ^ 126 → d ≤ AKS701.Separated.coefficient * Real.logb 2 ↑n) ∧
+      d ≤
+          AKS701.Separated.coefficient * Real.logb 2 ↑n +
+            16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)) ∧
+        AKS701.Separated.Row n d 66 33011750 66421681 ∧
+          AKS701.Separated.Row n d 65 67492567 234677748 ∧
+            AKS701.Separated.Row n d (129 / 2) 120003699 753959340 ∧
+              AKS701.Separated.Row n d (641 / 10) 325876818 5628809210 ∧
+                AKS701.Separated.Row n d 64 575445264 17524535651 ∧
+                  AKS701.Separated.Row n d (6399 / 100) 622125950 20514257416 ∧
+                    AKS701.Separated.Row n d (1279 / 20) 931754879 45728438918 ∧
+                      AKS701.Separated.Row n d (1598 / 25) 1479552676 114573900985 ∧
+                        AKS701.Separated.Row n d (6391 / 100) 1832896458 176125022930 ∧
+                          AKS701.Separated.Row n d (639 / 10) 2411566171 304080432569 ∧
+                            AKS701.Separated.Row n d (1597 / 25) 6553193951 2213153757383 ∧
+                              AKS701.Separated.Row n d (6387 / 100) 41360882482 86490907096415 ∧
+                                AKS701.Separated.Row n d (63869 / 1000) 87017970688 378242181336368 ∧
+                                  AKS701.Separated.Row n d (638681 / 10000) 3037035501590 437958152721155173 ∧
+                                    AKS701.Separated.Row n d (63868073 / 1000000) 101422974489260
+                                        468818336269414375877 ∧
+                                      AKS701.Separated.Row n d (63868072131 / 1000000000) 122124123729492189
+                                          628409828521444853245510439 ∧
+                                        (∀ (ε : ℝ),
+                                            0 < ε →
+                                              d ≤
+                                                (AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n +
+                                                  AKS701.Separated.overhead ε) ∧
+                                          ∀ (ε : ℝ),
+                                            0 < ε →
+                                              AKS701.Separated.logCut ε ≤ Real.logb 2 ↑n →
+                                                d ≤ (AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n
+AKS701.Law.Two.Sharp.Cert.checked :
+  AKS701.Law.Two.Sharp.Cert.run 1048576 2251799813685248 0 AKS701.Law.Cert.M AKS701.Law.Two.Sharp.Cert.full = true
+AKS701.Law.Two.Sharp.Cert.product {a b g t r s : ℝ} (hg : 0 < g) (ha : 0 ≤ a) (hu : g * a + b ≤ t)
+  (ht : t ^ 2 ≤ 16 * g * AKS701.Law.θ₃ ^ 2 * r * s) : a * b ≤ 4 * AKS701.Law.θ₃ ^ 2 * r * s
+AKS701.Law.Two.Sharp.Cert.score {p d r l q : ℝ}
+  (h :
+    AKS701.Law.Two.Cert.first p d * (AKS701.Law.Two.Cert.second p d + 18 * (l + r) - 500 * q) ≤
+      4 * AKS701.Law.θ₃ ^ 2 * AKS701.Law.Two.A₂ p * (AKS701.Law.Two.Cert.K p d - 250 * q)) :
+  AKS701.Law.Two.Sharp.Score p d l r q
+AKS701.Law.Two.Sharp.Cert.reflect {p d : ℝ} (hh : AKS701.Law.Two.Sharp.TestAt (1 - p) d) :
+  AKS701.Law.Two.Sharp.TestAt p d
+AKS701.Law.Two.Sharp.Cert.compression
+  (hsmall : ∀ (p d : ℝ), 0 < p → p ≤ 1 / 2 → AKS701.Law.Split p d → AKS701.Law.Two.Sharp.TestAt p d) :
+  AKS701.Law.Two.Sharp.Test
+AKS701.Law.Two.Sharp.Cert.bound_of_corner {p t g w k : ℝ} (hp : 0 < p) (hp' : p < 1) (ht : t ≤ w)
+  (hw : w ^ 2 ≤ 16 * g * AKS701.Law.θ₃ ^ 2 * AKS701.Law.Two.A₂ p * k) : AKS701.Law.Two.Sharp.Cert.Pt g p t k
+AKS701.Law.Two.Sharp.Cert.finish {p q d t g l r : ℝ}
+  (hb : AKS701.Law.Two.Sharp.Cert.Pt g p t (AKS701.Law.Two.Cert.K p d - 250 * q)) (hs : AKS701.Law.Split p d)
+  (hp : 0 < p) (hp' : p < 1) (hg : 0 < g)
+  (ht : g * AKS701.Law.Two.Cert.first p d + AKS701.Law.Two.Cert.second p d + 18 * (l + r) - 500 * q ≤ t) :
+  AKS701.Law.Two.Sharp.Score p d l r q
+AKS701.Law.Two.Sharp.Cert.Bound.mix {p q d e a b g : ℝ} {T Z : ℝ → ℝ → ℝ}
+  (h₁ : AKS701.Law.Two.Sharp.Cert.Bound g T Z p d) (h₂ : AKS701.Law.Two.Sharp.Cert.Bound g T Z q e) (hg : 0 ≤ g)
+  (hT : AKS701.Law.Cert.Plane T) (hZ : AKS701.Law.Cert.Plane Z) (ha : 0 ≤ a) (hb : 0 ≤ b) (hw : a + b = 1) :
+  AKS701.Law.Two.Sharp.Cert.Bound g T Z (a * p + b * q) (a * d + b * e)
+AKS701.Law.Two.Sharp.Cert.Bound.slice {p t x y g : ℝ} {T Z : ℝ → ℝ → ℝ}
+  (h₁ : AKS701.Law.Two.Sharp.Cert.Bound g T Z p (p * x)) (h₂ : AKS701.Law.Two.Sharp.Cert.Bound g T Z p (p * y))
+  (hg : 0 ≤ g) (hT : AKS701.Law.Cert.Plane T) (hZ : AKS701.Law.Cert.Plane Z) (hl : x ≤ t) (hu : t ≤ y) :
+  AKS701.Law.Two.Sharp.Cert.Bound g T Z p (p * t)
+AKS701.Law.Two.Sharp.Cert.Bound.box {p q t x y g w : ℝ} {T Z : ℝ → ℝ → ℝ}
+  (h₁ : AKS701.Law.Two.Sharp.Cert.Bound g T Z p (p * x)) (h₂ : AKS701.Law.Two.Sharp.Cert.Bound g T Z p (p * y))
+  (h₃ : AKS701.Law.Two.Sharp.Cert.Bound g T Z q (q * x)) (h₄ : AKS701.Law.Two.Sharp.Cert.Bound g T Z q (q * y))
+  (hg : 0 ≤ g) (hT : AKS701.Law.Cert.Plane T) (hZ : AKS701.Law.Cert.Plane Z) (hl : x ≤ t) (hu : t ≤ y) (hp : p ≤ w)
+  (hq : w ≤ q) : AKS701.Law.Two.Sharp.Cert.Bound g T Z w (w * t)
+AKS701.Law.Two.Sharp.Cert.point.mix {r : AKS701.Law.Two.Cert.Witness} {p d a b l h x y : ℝ}
+  (h₁ : AKS701.Law.Two.Sharp.Cert.point r p d l h) (h₂ : AKS701.Law.Two.Sharp.Cert.point r p d x y) (ha : 0 ≤ a)
+  (hb : 0 ≤ b) (hw : a + b = 1) : AKS701.Law.Two.Sharp.Cert.point r p d (a * l + b * x) (a * h + b * y)
+AKS701.Law.Two.Sharp.Cert.scaled {i g u k : ℕ} (hi : i ≤ AKS701.Law.Cert.Q)
+  (hc : AKS701.Law.Two.Sharp.Cert.cmp i k g u = true) :
+  AKS701.Law.Two.Cert.unit u ^ 2 ≤
+    16 * AKS701.Law.Cert.v g * AKS701.Law.θ₃ ^ 2 * AKS701.Law.Two.A₂ (AKS701.Law.Cert.v i) * AKS701.Law.Two.Cert.unit k
+AKS701.Law.Two.Sharp.Cert.vertex_bound {i j x y : ℕ} {r : AKS701.Law.Two.Cert.Witness} (hj : j ≤ i)
+  (hi : i + j ≤ AKS701.Law.Cert.Q) (h₁ : AKS701.Law.Cert.good i = true)
+  (h₂ : AKS701.Law.Cert.good (AKS701.Law.Cert.Q - i) = true) (hc : AKS701.Law.Two.Sharp.Cert.vertex r i j x y = true) :
+  AKS701.Law.Two.Sharp.Cert.point r (AKS701.Law.Cert.v i) (AKS701.Law.Cert.v j) (AKS701.Law.Two.Cert.val x)
+    (AKS701.Law.Two.Cert.val y)
+AKS701.Law.Two.Sharp.Cert.tangent_value {i : ℕ} (hi : i ≤ AKS701.Law.Cert.Q) (z : ℕ) :
+  AKS701.Law.Two.Cert.val (16 * AKS701.Law.Cert.nX z i) = 16 * AKS701.Law.Cert.lineX z (AKS701.Law.Cert.v i) / 25
+AKS701.Law.Two.Sharp.Cert.rim_bound {i j : ℕ} {r : AKS701.Law.Two.Cert.Witness} {top : Bool}
+  (hc : AKS701.Law.Two.Sharp.Cert.rim r top i j = true) {a : ℝ} (ha : AKS701.Law.valid a) :
+  AKS701.Law.Two.Sharp.Cert.Bound (AKS701.Law.Cert.v r.g)
+    (AKS701.Law.Two.Cert.F r a (AKS701.Law.Two.Sharp.Cert.side top))
+    (AKS701.Law.Two.Cert.Z r a (AKS701.Law.Two.Sharp.Cert.side top)) (AKS701.Law.Cert.v i) (AKS701.Law.Cert.v j)
+AKS701.Law.Two.Sharp.Cert.edge_a {p t : ℝ} (ht : AKS701.Law.valid t) (hp : 0 < p) (hp' : p ≤ 1e-8)
+  (hs : AKS701.Law.Split p (p * t)) :
+  AKS701.Law.Two.Sharp.Cert.D * AKS701.Law.Two.Cert.first p (p * t) ≤
+    AKS701.Law.Two.A₂ p * AKS701.Law.Two.Sharp.Cert.edgeA t
+AKS701.Law.Two.Sharp.Cert.edge_b {p t : ℝ} (hp : 0 < p) (hp' : p ≤ 1e-8) (hs : AKS701.Law.Split p (p * t)) {l r : ℝ}
+  (hl : l ≤ 16 * AKS701.Law.X (p - p * t) / 25) (hr : r ≤ 16 * AKS701.Law.X (p + p * t) / 25) :
+  AKS701.Law.Two.Cert.second p (p * t) + 18 * (l + r) - 500 * 0 ≤ p * AKS701.Law.Two.Sharp.Cert.topB t (-Real.log p)
+AKS701.Law.Two.Sharp.Cert.edge {p t : ℝ} (ht : AKS701.Law.valid t) (hp : 0 < p) (hp' : p ≤ 1 / 4294967296) :
+  AKS701.Law.Two.Sharp.TestAt p (p * t)
+AKS701.Law.Two.Sharp.Cert.Paid.interpolate {p d l y t' : ℝ} (lo : AKS701.Law.Two.Sharp.Cert.Paid p d l 0)
+  (hi : AKS701.Law.Two.Sharp.Cert.Paid p d l t') (hy : 0 ≤ y) (hy' : y ≤ t') : AKS701.Law.Two.Sharp.Cert.Paid p d l y
+AKS701.Law.Two.Sharp.Cert.from_pair {i s : ℕ} {r : AKS701.Law.Two.Cert.Witness} {top : Bool}
+  (hk : AKS701.Law.Two.Sharp.Cert.atPair r top i s = true) {a : ℝ} (ha : AKS701.Law.valid a) :
+  AKS701.Law.Two.Sharp.Cert.Bound (AKS701.Law.Cert.v r.g)
+    (AKS701.Law.Two.Cert.F r a (AKS701.Law.Two.Sharp.Cert.side top))
+    (AKS701.Law.Two.Cert.Z r a (AKS701.Law.Two.Sharp.Cert.side top)) (AKS701.Law.Two.Cert.cut i)
+    (AKS701.Law.Two.Cert.cut i * AKS701.Law.Two.Cert.cut s)
+AKS701.Law.Two.Sharp.Cert.side_bound {p x l : ℝ} {i j s t : ℕ} {r : AKS701.Law.Two.Cert.Witness} {top : Bool}
+  (hk : AKS701.Law.Two.Sharp.Cert.sideOK r top i j s t = true) (hi : AKS701.Law.Two.Cert.cut i ≤ p)
+  (hj : p ≤ AKS701.Law.Two.Cert.cut j) (hl : AKS701.Law.Two.Cert.cut s ≤ x) (hu : x ≤ AKS701.Law.Two.Cert.cut t)
+  (hp : 0 < p) (hp' : p ≤ 1 / 2) (hs : AKS701.Law.Split p (p * x)) (hl₀ : 0 ≤ l)
+  (hl₁ : l ≤ 16 * AKS701.Law.X (p - p * x) / 25) :
+  AKS701.Law.Two.Sharp.Cert.Paid p (p * x) l
+    (AKS701.Law.Two.Sharp.Cert.side top * (16 * AKS701.Law.Cert.lineX r.w (p + p * x) / 25))
+AKS701.Law.Two.Sharp.Cert.box_sound {p x : ℝ} {i j s t : ℕ} {r w : AKS701.Law.Two.Cert.Witness}
+  (hk : AKS701.Law.Two.Sharp.Cert.sideOK r false i j s t = true)
+  (hk' : AKS701.Law.Two.Sharp.Cert.sideOK w true i j s t = true) (hi : AKS701.Law.Two.Cert.cut i ≤ p)
+  (hj : p ≤ AKS701.Law.Two.Cert.cut j) (hl : AKS701.Law.Two.Cert.cut s ≤ x) (hu : x ≤ AKS701.Law.Two.Cert.cut t)
+  (hp : 0 < p) (hp' : p ≤ 1 / 2) (hs : AKS701.Law.Split p (p * x)) : AKS701.Law.Two.Sharp.TestAt p (p * x)
+AKS701.Law.Two.Sharp.Cert.cover_sound {p x : ℝ} {i j s t : ℕ} {c : AKS701.Law.Two.Sharp.Cert.Cover}
+  (hk : AKS701.Law.Two.Sharp.Cert.run i j s t c = true) (hi : AKS701.Law.Two.Cert.cut i ≤ p)
+  (hj : p ≤ AKS701.Law.Two.Cert.cut j) (hl : AKS701.Law.Two.Cert.cut s ≤ x) (hu : x ≤ AKS701.Law.Two.Cert.cut t)
+  (hp : 0 < p) (hp' : p ≤ 1 / 2) (hs : AKS701.Law.Split p (p * x)) : AKS701.Law.Two.Sharp.TestAt p (p * x)
+AKS701.Law.Two.Sharp.Cert.all {c : AKS701.Law.Two.Sharp.Cert.Cover}
+  (hk : AKS701.Law.Two.Sharp.Cert.run 1048576 2251799813685248 0 AKS701.Law.Cert.M c = true) : AKS701.Law.Two.Sharp.Test
+AKS701.Law.Two.Sharp.Cert.compression_test : AKS701.Law.Two.Sharp.Test
+AKS701.Law.Two.Sharp.contract {p d C η u v l r : ℝ} (ht : AKS701.Law.Two.Sharp.Test) (he : 0 ≤ η)
+  (hs : AKS701.Law.Split p d) (hu : 0 ≤ u) (hv : 0 ≤ v) (hl : 0 ≤ l) (hr : 0 ≤ r)
+  (hc : C = AKS701.Law.I p d + (u + v) / 2)
+  (hb : C + AKS701.Law.Two.charge p d l r / 2 + d * Real.log 2 ≤ AKS701.Law.H p + η) :
+  AKS701.Law.Two.W₂ (p - d) u l + AKS701.Law.Two.W₂ (p + d) v r ≤ 2 * (AKS701.Law.θ₃ * AKS701.Law.Two.W₂ p C d + √η)
+AKS701.Law.Two.Sharp.two_powers {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+  (h : 0.975 * x + 0.5 * y ≤ 1.000008 * z) :
+  x ^ AKS701.Law.Two.β + y ^ AKS701.Law.Two.β ≤ 2 * AKS701.Law.θ₃ * z ^ AKS701.Law.Two.β
+AKS701.Law.Two.Sharp.contract_two (ht : AKS701.Law.Two.Sharp.Test) : AKS701.Law.Two.Closure AKS701.Law.θ₃
+AKS701.Shuttle.Param.rate_fast (Z : AKS701.Shuttle.Param) :
+  AKS701.Law.θ₃ ^ Z.fast * Z.V * √(3 * (↑Z.h + 5)) ≤ Z.r0 / 32768
+AKS701.Shuttle.Param.steep_range (Z : AKS701.Shuttle.Param) : 16 * 197 ≤ Z.steep ∧ Z.steep ≤ 5000
+AKS701.Shuttle.Param.tax_time (Z : AKS701.Shuttle.Param) : 14 * Z.tax ≤ Z.gain * Z.jump
+AKS701.Shuttle.Grouped.compression : AKS701.Law.θ₃ ^ 9938703269509899 ≤ AKS701.Law.dy 1000000000000000
+AKS701.Shuttle.Grouped.ordering : AKS701.Law.φ₀ ^ 3684240034975649 ≤ AKS701.Law.dy 1000000000000000
+AKS701.Shuttle.Grouped.short_test {h f v r : ℕ} (hv : 0 < v) (hr : (3 * (h + 5)) ^ v ≤ 2 ^ r)
+  (hf : 9938703269509899 * (AKS701.Shuttle.shortBits h * (2 * v) + r) ≤ f * (2 * v) * 1000000000000000) :
+  AKS701.Law.θ₃ ^ f * √(3 * (↑h + 5)) ≤ AKS701.Law.dy (AKS701.Shuttle.shortBits h)
+AKS701.Shuttle.entropy_line {p : ℝ} (Z : AKS701.Shuttle.Param) (hp : AKS701.Law.valid p) :
+  AKS701.Law.H p ≤ 8 * ↑Z.h * AKS701.Law.rare p + Z.r0
+AKS701.Shuttle.interior_line {p : ℝ} (Z : AKS701.Shuttle.Param) (hp : AKS701.Law.valid p)
+  (hv : AKS701.Shuttle.liftBits Z.h = Z.h) : AKS701.Law.Two.A₂ p ≤ Z.V ^ 2 * (AKS701.Law.rare p + Z.r0)
+AKS701.Shuttle.tail_eq {p : ℝ} (hp : AKS701.Law.valid p) :
+  AKS701.Law.Two.T p (AKS701.Law.H p) = √(AKS701.Shuttle.tailFactor p * (AKS701.Law.rare p + AKS701.Law.H p))
+AKS701.Shuttle.tail_line {p : ℝ} (Z : AKS701.Shuttle.Param) (hp : AKS701.Law.valid p)
+  (hv : AKS701.Shuttle.liftBits Z.h = AKS701.Shuttle.tailBits Z.h) :
+  AKS701.Shuttle.tailFactor p ≤ Z.V ^ 2 * (AKS701.Law.rare p + Z.r0)
+AKS701.Shuttle.fast_potential {Z : AKS701.Shuttle.Param} {M c p : ℝ} (hp : AKS701.Law.valid p) (hm : 0 ≤ M) (hc : 0 ≤ c)
+  (hv : M ≤ 2 * Z.r0 * c) (hs : M * AKS701.Law.rare p ≤ Z.r0 ^ 2 * c / 16) :
+  M * AKS701.Law.Two.best p (AKS701.Law.H p) 0 ≤ Z.V * √(3 * (↑Z.h + 5)) * Z.r0 ^ 2 * c
+AKS701.Shuttle.fast_cost {Z : AKS701.Shuttle.Param} {M c p : ℝ} (hp : AKS701.Law.valid p) (hm : 0 ≤ M) (hc : 0 ≤ c)
+  (hv : M ≤ 2 * Z.r0 * c) (hs : M * AKS701.Law.rare p ≤ Z.r0 ^ 2 * c / 16) :
+  M * (8 * AKS701.Law.θ₃ ^ Z.fast * AKS701.Law.Two.best p (AKS701.Law.H p) 0) ≤ Z.thin * c
+AKS701.Shuttle.common_cost {M p t : ℝ} {l : ℕ} (Z : AKS701.Shuttle.Param) (hp : AKS701.Law.valid p) (hm : 0 ≤ M)
+  (hv : M ≤ 2 * 2 ^ l) (hf : M * AKS701.Law.rare p ≤ 2 * t) :
+  Z.bulk / 2 * (M * √(AKS701.Law.rare p)) ≤ AKS701.Shuttle.tol Z l t
+AKS701.Shuttle.polar_cost {M p t : ℝ} {l : ℕ} (Z : AKS701.Shuttle.Param) (hp : AKS701.Law.valid p) (hm : 0 ≤ M)
+  (hv : M ≤ 2 * 2 ^ l) (hf : M * AKS701.Law.rare p ≤ 2 * t) :
+  M * (4 * AKS701.Law.φ₀ ^ Z.polar * √(AKS701.Law.rare p)) ≤ AKS701.Shuttle.tol Z l t
+AKS701.Shuttle.prep_main {Z : AKS701.Shuttle.Param} {M p : ℝ} {l a : ℕ} (hp : AKS701.Law.valid p) (hm : 0 ≤ M)
+  (hv : M ≤ 2 * 2 ^ l) (ha : AKS701.Shuttle.Mode Z l a M) :
+  M * (8 * AKS701.Law.θ₃ ^ a * AKS701.Law.Two.best p (AKS701.Law.H p) 0) ≤
+    AKS701.Shuttle.tol Z l (M * AKS701.Law.rare p)
+AKS701.Shuttle.prep_cost {Z : AKS701.Shuttle.Param} {M p C η : ℝ} {l a : ℕ} (hp : AKS701.Law.valid p) (hm : 0 ≤ M)
+  (hv : M ≤ 2 * 2 ^ l) (ha : AKS701.Shuttle.Mode Z l a M) {d : ℝ} (he : 0 ≤ η) (hc₀ : 0 ≤ C) (hd : 0 ≤ d)
+  (hc : C + 18 * AKS701.Law.Two.memo p d / 500 ≤ AKS701.Law.H p + η) (hn : M * (136 * √η) ≤ Z.thin * 2 ^ l) :
+  M * AKS701.Law.radius a AKS701.Law.θ₃ η (AKS701.Law.Two.best p C d) ≤
+    2 * AKS701.Shuttle.tol Z l (M * AKS701.Law.rare p)
+AKS701.Shuttle.prepare {Z : AKS701.Shuttle.Param} {l m a : ℕ} (ht : AKS701.Law.Two.Sharp.Test)
+  (ha : AKS701.Shuttle.Mode Z l a ↑m) (hl : a + Z.block ≤ l) (hm : m ≤ 2 * 2 ^ l) : ∃ g, AKS701.Shuttle.Ready Z l a g
+AKS701.Shuttle.select_order {A : Type} [Fintype A] [DecidableEq A] {m l : ℕ} {Z : AKS701.Shuttle.Param} [Nonempty A]
+  (ho : AKS701.Law.OrderingTest AKS701.Law.φ₀) (hl : Z.cut ≤ l) (hm : Fintype.card A = m) (hv : m ≤ 2 * 2 ^ l)
+  (s : Finset (AKS701.Law.Bits A))
+  (hs : ↑s.card * (AKS701.Law.N A + 1) ≤ Real.exp (AKS701.Law.N A * (Z.thin * 2 ^ l / AKS701.Law.N A) ^ 2 / 2)) :
+  ∃ g,
+    AKS701.Law.Net Z.polar g ∧
+      ∀ (x y z : AKS701.Law.Bits A),
+        z ∈ s →
+          AKS701.Law.CloseCount x z →
+            AKS701.Law.ham y z ≤ 4 * AKS701.Shuttle.tol Z l (AKS701.Law.few x) →
+              ↑(AKS701.Wave.wrong (AKS701.Wave.zeros (g y))) ≤ 8 * AKS701.Shuttle.tol Z l (AKS701.Law.few x)
+AKS701.Shuttle.pattern_fix {m k l F : ℕ} {Z : AKS701.Shuttle.Param}
+  {h : AKS701.Law.Bits (Fin m) → AKS701.Law.Bits (Fin m)} (hh : AKS701.Law.Net k h) (hf : F = 0 ∨ Z.g * F = 2 ^ l)
+  (hl : 2 * F ≤ m)
+  (hw :
+    ∀ (x : AKS701.Law.Bits (Fin m)),
+      ↑(AKS701.Wave.wrong (AKS701.Wave.zeros (h x))) ≤ 8 * AKS701.Shuttle.tol Z l (AKS701.Law.few x)) :
+  ∃ S e π,
+    AKS701.Shuttle.Fixed Z (2 ^ l) F (AKS701.Wave.pattern S e) ∧
+      ∀ (a : AKS701.Wave.Positions m),
+        AKS701.Wave.pattern S e a = AKS701.Wave.rotate π (AKS701.Wave.zeros (h (AKS701.Wave.word a)))
+AKS701.Shuttle.Valid.next {Z : AKS701.Shuttle.Param} {d t : ℕ} {f : AKS701.Shuttle.State Z (Z.b ^ d)}
+  (H : AKS701.Shuttle.Tests) (v : AKS701.Shuttle.Valid Z d t f) (h : AKS701.Shuttle.Step Z d t) :
+  ∃ g, AKS701.Shuttle.Valid Z d (t + 1) g
+AKS701.Shuttle.evolve {Z : AKS701.Shuttle.Param} {d t : ℕ} (H : AKS701.Shuttle.Tests) (hd : 64 ≤ d)
+  (first : ∃ f, AKS701.Shuttle.Valid Z d 1 f) (ht : 1 ≤ t) (he : t ≤ AKS701.Shuttle.finish d) :
+  ∃ f, AKS701.Shuttle.Valid Z d t f
+AKS701.Shuttle.start {Z : AKS701.Shuttle.Param} {d : ℕ} (H : AKS701.Shuttle.Tests) (hd : 64 ≤ d) :
+  ∃ f, AKS701.Shuttle.Valid Z d 1 f
+AKS701.Shuttle.last_sort {Z : AKS701.Shuttle.Param} {d : ℕ} {f : AKS701.Shuttle.State Z (Z.b ^ d)} (hd : 64 ≤ d)
+  (v : AKS701.Shuttle.Valid Z d (AKS701.Shuttle.finish d) f) (x : AKS701.Shuttle.Node Z) :
+  AKS701.Tree.Done (AKS701.Shuttle.budget Z d) (AKS701.Shuttle.localBag d (AKS701.Shuttle.finish d) f x)
+AKS701.Shuttle.done_tree {Z : AKS701.Shuttle.Param} {d : ℕ} {f : AKS701.Shuttle.State Z (Z.b ^ d)} (hd : 64 ≤ d)
+  (v : AKS701.Shuttle.Valid Z d (AKS701.Shuttle.finish d) f) (x : AKS701.Shuttle.Node Z) :
+  AKS701.Tree.Done (AKS701.Shuttle.budget Z d) (AKS701.Shuttle.bank d (AKS701.Shuttle.finish d) f x)
+AKS701.Shuttle.power {Z : AKS701.Shuttle.Param} {d : ℕ} (H : AKS701.Shuttle.Tests) (hd : 64 ≤ d) :
+  ∃ S, S.Sorts ∧ S.depth ≤ AKS701.Shuttle.budget Z d
+AKS701.Shuttle.tests_valid : AKS701.Shuttle.Tests
+AKS701.Shuttle.network_power (Z : AKS701.Shuttle.Param) {d : ℕ} (hd : 64 ≤ d) :
+  ∃ S, S.Sorts ∧ S.depth ≤ Z.slope * d + Z.fixed
+AKS701.Shuttle.arbitrary {n : ℕ} (Z : AKS701.Shuttle.Param) (hn : Z.b ^ 63 < n) :
+  AKS701.Achieved n (AKS701.Shuttle.slope Z * Real.logb 2 ↑n + AKS701.Shuttle.offset Z)
+AKS701.Shuttle.at_log {n : ℕ} (Z : AKS701.Shuttle.Param) (hn : 63 * ↑Z.x < Real.logb 2 ↑n) :
+  AKS701.Achieved n (AKS701.Shuttle.slope Z * Real.logb 2 ↑n + AKS701.Shuttle.offset Z)
+AKS701.Shuttle.Grouped.pay {n : ℕ} (Z : AKS701.Shuttle.Param) (a b c k : ℕ) (ok : AKS701.Shuttle.Grouped.Pays Z a b c k)
+  (hn : 1 ≤ n) (hk : ↑k ≤ Real.logb 2 ↑n) : AKS701.Achieved n (↑a / ↑b * Real.logb 2 ↑n + ↑c)
+AKS701.Shuttle.Grouped.all_sizes {n : ℕ} (Z : AKS701.Shuttle.Param) (a b c : ℕ)
+  (ok : AKS701.Shuttle.Grouped.Pays Z a b c 0) (hn : 1 ≤ n) : AKS701.Achieved n (↑a / ↑b * Real.logb 2 ↑n + ↑c)
+AKS701.Shuttle.Grouped.from_power {n : ℕ} (Z : AKS701.Shuttle.Param) (a b k : ℕ)
+  (ok : AKS701.Shuttle.Grouped.Pays Z a b 0 k) (hn : 2 ^ k ≤ n) : AKS701.Achieved n (↑a / ↑b * Real.logb 2 ↑n)
+AKS701.Separated.comp_iff (j k : ℕ) : AKS701.Separated.a * ↑k ≤ ↑j ↔ AKS701.Law.θ₃ ^ j ≤ AKS701.Law.dy k
+AKS701.Separated.comp_price :
+  9938703269509898 / 1000000000000000 < AKS701.Separated.a ∧ AKS701.Separated.a ≤ 9938703269509899 / 1000000000000000
+AKS701.Separated.coefficient_interval :
+  63868072130218711 / 1000000000000000 < AKS701.Separated.coefficient ∧
+    AKS701.Separated.coefficient < 63868072130218723 / 1000000000000000
+AKS701.Separated.improvement :
+  1105435358544 / 1000000000000 < AKS701.Refined.coefficient - AKS701.Separated.coefficient ∧
+    AKS701.Refined.coefficient - AKS701.Separated.coefficient < 1105435358545 / 1000000000000
+AKS701.Separated.support_gain :
+  42284193296 / 1000000000000 < AKS701.Second.coefficient - AKS701.Separated.coefficient ∧
+    AKS701.Second.coefficient - AKS701.Separated.coefficient < 42284193297 / 1000000000000
+AKS701.Separated.short_lower (h : ℕ) :
+  AKS701.Separated.a * (1744 / 198 * ↑h + 15) ≤ AKS701.Separated.a * ↑(AKS701.Shuttle.shortBits h)
+AKS701.Separated.short_upper (h : ℕ) :
+  AKS701.Separated.a * ↑(AKS701.Shuttle.shortBits h) ≤
+    AKS701.Separated.a * (1744 / 198 * ↑h + 39) + 4 * ↑(AKS701.Shuttle.entropyBits h)
+AKS701.Separated.strict_price (Q : AKS701.Shuttle.Param) : AKS701.Separated.coefficient < AKS701.Shuttle.slope Q
+AKS701.Separated.level_price (t : ℕ) (ht : 64 ≤ t) :
+  ↑(AKS701.Separated.precise t ht).slope ≤
+    AKS701.Separated.coefficient * ↑(AKS701.Separated.precise t ht).x + 30 * ↑t + 1850
+AKS701.Separated.approach (t : ℕ) (ht : 64 ≤ t) :
+  AKS701.Shuttle.slope (AKS701.Separated.precise t ht) ≤ AKS701.Separated.coefficient + 8 / ↑t
+AKS701.Separated.price_infimum : IsGLB (Set.range AKS701.Shuttle.slope) AKS701.Separated.coefficient
+AKS701.Separated.limsup_bound :
+  Filter.limsup (fun n => ↑(SortingDepth.minimum n) / Real.logb 2 ↑n) Filter.atTop ≤ AKS701.Separated.coefficient
+AKS701.Separated.pick_price (ε : ℝ) (hε : 0 < ε) :
+  AKS701.Shuttle.slope (AKS701.Separated.pick ε) ≤ AKS701.Separated.coefficient + ε / 2
+AKS701.Separated.affine_above (ε : ℝ) (hε : 0 < ε) {n : ℕ} (hn : 1 ≤ n) :
+  AKS701.Achieved n ((AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n + AKS701.Separated.overhead ε)
+AKS701.Separated.epsilon_bound (ε : ℝ) (hε : 0 < ε) {n : ℕ} (hn : AKS701.Separated.logCut ε ≤ Real.logb 2 ↑n) :
+  AKS701.Achieved n ((AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n)
+AKS701.Separated.eventual_networks (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, AKS701.Achieved n ((AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n)
+AKS701.Separated.eventual (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, ↑(SortingDepth.minimum n) ≤ (AKS701.Separated.coefficient + ε) * Real.logb 2 ↑n
+AKS701.Separated.Envelope.fees (Q : AKS701.Shuttle.Param) (hh : 4096 ≤ Q.h) (hf : Q.fast ≤ 88 * Q.h)
+  (hu' : Q.full ≤ 160 * Q.h) : Q.tax ≤ 238 ∧ Q.fixed + Q.slope ≤ 40600 * Q.x
+AKS701.Separated.Envelope.level (h r : ℕ) (hh : 4096 ≤ h) (hr : √(3 * (↑h + 5)) ≤ 2 ^ r) (hr' : 100 * ↑r ≤ ↑h)
+  (hJ : ↑(AKS701.Shuttle.entropyBits h) ≤ 2 * ↑r + 2) :
+  have Q := AKS701.Separated.Envelope.adaptive h r ⋯ hr;
+  ↑Q.slope ≤ AKS701.Separated.coefficient * ↑Q.x + 20 * ↑r + 8 * ↑(AKS701.Shuttle.entropyBits h) + 1675 ∧
+    AKS701.Shuttle.offset Q ≤ 40600 * ↑Q.x
+AKS701.Separated.Envelope.patch {n : ℕ} (Q : AKS701.Shuttle.Param) (k l u : ℕ)
+  (ok : AKS701.Separated.Envelope.Fits Q k l u) (hn : 1 ≤ n) (hL : 0 ≤ Real.logb 2 ↑n) {s : ℝ}
+  (he : s ^ 2 = Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)) (hl : ↑l ≤ s) (hu : s ≤ ↑u) :
+  AKS701.Achieved n (AKS701.Separated.coefficient * Real.logb 2 ↑n + 16050 * s)
+AKS701.Separated.Envelope.bound {n : ℕ} (hn : 1 ≤ n) :
+  AKS701.Achieved n
+    (AKS701.Separated.coefficient * Real.logb 2 ↑n +
+      16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)))
+AKS701.Separated.last_cell {n : ℕ} (Q : AKS701.Shuttle.Param) (a b d e : ℕ) (ok : AKS701.Separated.CellOK Q a b d e)
+  (hn : 2 ^ e ≤ n) : AKS701.Achieved n (↑a / ↑b * Real.logb 2 ↑n)
+AKS701.Separated.affine_66 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (66 * Real.logb 2 ↑n + 33011750)
+AKS701.Separated.depth_66 {n : ℕ} (hn : 2 ^ 66421681 ≤ n) : AKS701.Achieved n (66 * Real.logb 2 ↑n)
+AKS701.Separated.affine_65 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (65 * Real.logb 2 ↑n + 67492567)
+AKS701.Separated.depth_65 {n : ℕ} (hn : 2 ^ 234677748 ≤ n) : AKS701.Achieved n (65 * Real.logb 2 ↑n)
+AKS701.Separated.affine_64_5 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (129 / 2 * Real.logb 2 ↑n + 120003699)
+AKS701.Separated.depth_64_5 {n : ℕ} (hn : 2 ^ 753959340 ≤ n) : AKS701.Achieved n (129 / 2 * Real.logb 2 ↑n)
+AKS701.Separated.affine_64_1 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (641 / 10 * Real.logb 2 ↑n + 325876818)
+AKS701.Separated.depth_64_1 {n : ℕ} (hn : 2 ^ 5628809210 ≤ n) : AKS701.Achieved n (641 / 10 * Real.logb 2 ↑n)
+AKS701.Separated.affine_64 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (64 * Real.logb 2 ↑n + 575445264)
+AKS701.Separated.depth_64 {n : ℕ} (hn : 2 ^ 17524535651 ≤ n) : AKS701.Achieved n (64 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_99 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (6399 / 100 * Real.logb 2 ↑n + 622125950)
+AKS701.Separated.depth_63_99 {n : ℕ} (hn : 2 ^ 20514257416 ≤ n) : AKS701.Achieved n (6399 / 100 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_95 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (1279 / 20 * Real.logb 2 ↑n + 931754879)
+AKS701.Separated.depth_63_95 {n : ℕ} (hn : 2 ^ 45728438918 ≤ n) : AKS701.Achieved n (1279 / 20 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_92 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (1598 / 25 * Real.logb 2 ↑n + 1479552676)
+AKS701.Separated.depth_63_92 {n : ℕ} (hn : 2 ^ 114573900985 ≤ n) : AKS701.Achieved n (1598 / 25 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_91 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (6391 / 100 * Real.logb 2 ↑n + 1832896458)
+AKS701.Separated.depth_63_91 {n : ℕ} (hn : 2 ^ 176125022930 ≤ n) : AKS701.Achieved n (6391 / 100 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_9 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (639 / 10 * Real.logb 2 ↑n + 2411566171)
+AKS701.Separated.depth_63_9 {n : ℕ} (hn : 2 ^ 304080432569 ≤ n) : AKS701.Achieved n (639 / 10 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_88 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (1597 / 25 * Real.logb 2 ↑n + 6553193951)
+AKS701.Separated.depth_63_88 {n : ℕ} (hn : 2 ^ 2213153757383 ≤ n) : AKS701.Achieved n (1597 / 25 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_87 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (6387 / 100 * Real.logb 2 ↑n + 41360882482)
+AKS701.Separated.depth_63_87 {n : ℕ} (hn : 2 ^ 86490907096415 ≤ n) : AKS701.Achieved n (6387 / 100 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_869 {n : ℕ} (hn : 1 ≤ n) : AKS701.Achieved n (63869 / 1000 * Real.logb 2 ↑n + 87017970688)
+AKS701.Separated.depth_63_869 {n : ℕ} (hn : 2 ^ 378242181336368 ≤ n) : AKS701.Achieved n (63869 / 1000 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_8681 {n : ℕ} (hn : 1 ≤ n) :
+  AKS701.Achieved n (638681 / 10000 * Real.logb 2 ↑n + 3037035501590)
+AKS701.Separated.depth_63_8681 {n : ℕ} (hn : 2 ^ 437958152721155173 ≤ n) :
+  AKS701.Achieved n (638681 / 10000 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_868073 {n : ℕ} (hn : 1 ≤ n) :
+  AKS701.Achieved n (63868073 / 1000000 * Real.logb 2 ↑n + 101422974489260)
+AKS701.Separated.depth_63_868073 {n : ℕ} (hn : 2 ^ 468818336269414375877 ≤ n) :
+  AKS701.Achieved n (63868073 / 1000000 * Real.logb 2 ↑n)
+AKS701.Separated.affine_63_868072131 {n : ℕ} (hn : 1 ≤ n) :
+  AKS701.Achieved n (63868072131 / 1000000000 * Real.logb 2 ↑n + 122124123729492189)
+AKS701.Separated.depth_63_868072131 {n : ℕ} (hn : 2 ^ 628409828521444853245510439 ≤ n) :
+  AKS701.Achieved n (63868072131 / 1000000000 * Real.logb 2 ↑n)
+AKS701.Separated.power_64 (d : ℕ) (hd : 64 ≤ d) : ∃ G, G.Sorts ∧ G.depth ≤ 1886519 * d + 1181739657
+AKS701.Separated.power_63_9 (d : ℕ) (hd : 64 ≤ d) : ∃ G, G.Sorts ∧ G.depth ≤ 7753731 * d + 4852142955
+AKS701.Separated.verified_affine_65.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 65 * Real.logb 2 ↑n + 67492567 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_65.{u} {n : ℕ} (hn : 2 ^ 234677748 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 65 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_affine_64.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 64 * Real.logb 2 ↑n + 575445264 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_64.{u} {n : ℕ} (hn : 2 ^ 17524535651 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 64 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_affine_63_95.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 1279 / 20 * Real.logb 2 ↑n + 931754879 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_63_95.{u} {n : ℕ} (hn : 2 ^ 45728438918 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 1279 / 20 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_affine_63_9.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 639 / 10 * Real.logb 2 ↑n + 2411566171 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_63_9.{u} {n : ℕ} (hn : 2 ^ 304080432569 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 639 / 10 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_affine_63_868072131.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 63868072131 / 1000000000 * Real.logb 2 ↑n + 122124123729492189 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_63_868072131.{u} {n : ℕ} (hn : 2 ^ 628409828521444853245510439 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 63868072131 / 1000000000 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_envelope.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤
+        AKS701.Separated.coefficient * Real.logb 2 ↑n +
+          16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)) ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.prefix_coefficient {n : ℕ} (hn : 1 ≤ n) (hu : n ≤ 2 ^ 126) :
+  ↑(SortingDepth.minimum n) ≤ AKS701.Separated.coefficient * Real.logb 2 ↑n
+AKS701.Separated.all_rows (n : ℕ) (hn : 1 ≤ n) : AKS701.Separated.Table n ↑(SortingDepth.minimum n)
+AKS701.Separated.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    AKS701.Separated.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+'AKS701.Law.Two.Sharp.Cert.checked' depends on axioms: [propext]
+'AKS701.Law.Two.Sharp.Cert.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.bound_of_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.Bound.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.Bound.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.Bound.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.point.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.vertex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.tangent_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.rim_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.edge_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.edge_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.Paid.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.from_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.side_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.box_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.cover_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.Cert.compression_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.two_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Law.Two.Sharp.contract_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Param.rate_fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Param.steep_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Param.tax_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.ordering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.short_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.entropy_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.interior_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.tail_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.tail_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.fast_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.fast_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.common_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.polar_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.prep_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.prep_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.select_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.pattern_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Valid.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.evolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.last_sort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.done_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.tests_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.network_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.at_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Shuttle.Grouped.from_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.comp_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.comp_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.coefficient_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.support_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.short_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.short_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.strict_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.level_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.approach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.price_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.limsup_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.pick_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.epsilon_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.eventual_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.Envelope.fees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.Envelope.level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.Envelope.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.Envelope.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.last_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_64_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_64_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_64_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_64_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_92' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_92' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_91' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_91' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_88' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_88' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_87' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_87' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_869' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_869' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_8681' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_8681' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_868073' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_868073' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.affine_63_868072131' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.depth_63_868072131' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.power_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.power_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_affine_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_depth_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_affine_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_depth_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_affine_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_depth_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_affine_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_depth_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_affine_63_868072131' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_depth_63_868072131' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.verified_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.prefix_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.all_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.same_wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	10m26.001s
+user	3m58.643s
+sys	0m4.560s
+Exit status: 0
+Fri Dec 25 23:51:27 UTC 2026

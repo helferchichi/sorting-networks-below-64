@@ -1,0 +1,37 @@
+++ date -u
+Fri Dec 25 19:33:23 UTC 2026
+++ lake build AKS701.FineEnvelope AKS701.FineBounds
+⚠ [3260/3275] Replayed AKS701.Cuts
+warning: AKS701/Cuts.lean:24:27: unused variable `hc`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3579/3626] Replayed AKS701.CertCorner
+warning: AKS701/CertCorner.lean:57:8: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: AKS701/CertCorner.lean:57:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [3584/3626] Replayed AKS701.BitPrices
+warning: AKS701/BitPrices.lean:51:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3590/3626] Replayed AKS701.FusionRate
+warning: AKS701/FusionRate.lean:36:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [3623/3626] Built AKS701.FineRate (21s)
+✔ [3624/3626] Built AKS701.FineBounds (15s)
+✔ [3625/3626] Built AKS701.FineFloor (22s)
+✔ [3626/3626] Built AKS701.FineEnvelope (25s)
+Build completed successfully (3626 jobs).
+
+real	1m53.439s
+user	0m54.822s
+sys	0m21.198s
+++ rc=0
+++ echo 'Fourth branch exit: 0'
+Fourth branch exit: 0
+++ date -u
+Fri Dec 25 19:35:16 UTC 2026
+++ exit 0

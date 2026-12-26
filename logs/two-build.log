@@ -1,0 +1,106 @@
+++ date -u
+Fri Dec 25 22:56:30 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ lake build
+⚠ [3260/3346] Replayed AKS701.Cuts
+warning: AKS701/Cuts.lean:24:27: unused variable `hc`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3569/3660] Replayed AKS701.TwoSwaps
+warning: AKS701/TwoSwaps.lean:86:40: This simp argument is unused:
+  turn
+
+Hint: Omit it from the simp argument list.
+  simp_all [t̵u̵r̵n̵,̵s]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: AKS701/TwoSwaps.lean:111:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3571/3660] Replayed AKS701.TwoCanonical
+warning: AKS701/TwoCanonical.lean:18:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.same.trans`:
+  [DecidableEq A]
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: AKS701/TwoCanonical.lean:22:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.Swaps.repair`:
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: AKS701/TwoCanonical.lean:48:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.same_value`:
+  [DecidableEq A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: AKS701/TwoCanonical.lean:54:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.lohi`:
+  [Fintype A]
+  [DecidableEq A]
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] [DecidableEq A] [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: AKS701/TwoCanonical.lean:55:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.sorted_pair`:
+  [Fintype A]
+  [DecidableEq A]
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype A] [DecidableEq A] [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3572/3660] Replayed AKS701.TwoShare
+warning: AKS701/TwoShare.lean:33:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.share_count`:
+  [DecidableEq A]
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3573/3660] Replayed AKS701.TwoMass
+warning: AKS701/TwoMass.lean:15:0: automatically included section variable(s) unused in theorem `AKS701.Law.Two.sel_factor`:
+  [DecidableEq A]
+  [Nonempty A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq A] [Nonempty A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [3575/3660] Replayed AKS701.BitPrices
+warning: AKS701/BitPrices.lean:51:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3576/3660] Replayed AKS701.TwoPrice
+warning: AKS701/TwoPrice.lean:40:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3590/3660] Replayed AKS701.CertCorner
+warning: AKS701/CertCorner.lean:57:8: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: AKS701/CertCorner.lean:57:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [3600/3660] Replayed AKS701.FusionRate
+warning: AKS701/FusionRate.lean:36:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3651/3660] Replayed AKS701.TwoCorner
+warning: AKS701/TwoCorner.lean:68:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [3657/3660] Built AKS701.TwoEnvelope (14s)
+⚠ [3658/3660] Built AKS701.TwoAudit (67s)
+warning: AKS701/TwoAudit.lean:31:2: exponent 43156 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+✔ [3659/3660] Built AKS701 (4.4s)
+Build completed successfully (3660 jobs).
+
+real	1m31.932s
+user	1m27.644s
+sys	0m6.262s
+++ date -u
+Fri Dec 25 22:58:02 UTC 2026

@@ -1,0 +1,60 @@
+Fri Dec 25 23:40:47 UTC 2026
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+bash review/check_generator.sh
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+Compiling TwoGenerate
+AKS701.Second.Exhaustive.generated.{u} (n : ℕ) :
+  List.length (generate n) = depth n ∧
+    (∀ l ∈ generate n, IsParallelLayer l) ∧ { comparators := List.flatten (generate n) }.Sorts
+AKS701.Second.Exhaustive.optimal (n : ℕ) : List.length (generate n) = minimum n
+AKS701.Second.Exhaustive.computed_table (n : ℕ) (hn : 1 ≤ n) : Table n ↑(wires n).length
+AKS701.Second.Exhaustive.computed_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  Table n ↑(wires n).length ∧
+    (∀ layer ∈ wires n,
+        (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+      ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+        have y :=
+          List.foldl
+            (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+            (wires n).flatten;
+        (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+'AKS701.Second.Exhaustive.generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Exhaustive.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Exhaustive.computed_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Second.Exhaustive.computed_wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+[]
+[[(0, 1)]]
+[[(0, 1)], [(0, 2)], [(1, 2)]]
+[[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]]
+replaying TwoGenerate
+Compiling FaceGenerate
+AKS701.Separated.Exhaustive.computed_table (n : ℕ) (hn : 1 ≤ n) : Table n ↑(wires n).length
+AKS701.Separated.Exhaustive.computed_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  Table n ↑(wires n).length ∧
+    (∀ layer ∈ wires n,
+        (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+      ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+        have y :=
+          List.foldl
+            (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+            (wires n).flatten;
+        (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+'AKS701.Separated.Exhaustive.computed_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AKS701.Separated.Exhaustive.computed_wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying FaceGenerate
+  width 1, depth 0: 2 binary inputs sorted.
+  width 1, depth 0: 1 permutation inputs sorted.
+  width 2, depth 1: 4 binary inputs sorted.
+  width 2, depth 1: 2 permutation inputs sorted.
+  width 3, depth 3: 8 binary inputs sorted.
+  width 3, depth 3: 6 permutation inputs sorted.
+  width 4, depth 3: 16 binary inputs sorted.
+  width 4, depth 3: 24 permutation inputs sorted.
+PASS: literal layers at widths 1 to 4 sort all binary inputs and permutations.
+PASS: the generator and separated table compiled and replayed over imports; six standard axiom reports.
+
+real	0m47.582s
+user	0m27.358s
+sys	0m6.208s
+Exit status: 0
+Fri Dec 25 23:41:34 UTC 2026

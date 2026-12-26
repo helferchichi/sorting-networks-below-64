@@ -1,0 +1,33 @@
+++ date -u
+Fri Dec 25 19:42:34 UTC 2026
+++ lake --rehash --no-build build
+⚠ [3260/3266] Replayed AKS701.Cuts
+warning: AKS701/Cuts.lean:24:27: unused variable `hc`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3568/3635] Replayed AKS701.BitPrices
+warning: AKS701/BitPrices.lean:51:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3592/3635] Replayed AKS701.CertCorner
+warning: AKS701/CertCorner.lean:57:8: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: AKS701/CertCorner.lean:57:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [3606/3635] Replayed AKS701.FusionRate
+warning: AKS701/FusionRate.lean:36:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+All targets up-to-date (3635 jobs).
+
+real	6m47.385s
+user	0m5.087s
+sys	2m57.076s
+++ rc=0
+++ echo 'Incremental rehash check exit: 0'
+Incremental rehash check exit: 0
+++ date -u
+Fri Dec 25 19:49:21 UTC 2026
+++ exit 0

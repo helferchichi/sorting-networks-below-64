@@ -1,0 +1,137 @@
+++ date -u
+Fri Dec 25 19:38:17 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ bash review/check.sh
+Compiling UpperBoundContrib.Spec
+Compiling UpperBoundContrib.FromCertificate
+Compiling UpperBoundContrib.Candidate
+Compiling UpperBoundContrib.Axioms
+def UpperBoundContrib.BoundSpec : ℝ → Prop :=
+fun C => ∀ (ε : ℝ), 0 < ε → ∀ᶠ (n : ℕ) in atTop, ↑(SortingDepth.minimum n) ≤ (C + ε) * Real.logb 2 ↑n
+def UpperBoundContrib.NetSpec : ℝ → Prop :=
+fun C => ∀ (ε : ℝ), 0 < ε → ∃ N, ∀ (n : ℕ), N ≤ n → ∃ net, net.Sorts ∧ ↑net.depth ≤ (C + ε) * Real.logb 2 ↑n
+def UpperBoundContrib.claimed : ℝ :=
+Refined.coefficient
+FineReview.exact_bound : BoundSpec Refined.coefficient
+FineReview.networks : NetSpec Refined.coefficient
+FineReview.networks_direct : NetSpec Refined.coefficient
+FineReview.analytic_formula :
+  BoundSpec (449 / 107 * (Real.log 2 / -Real.log (9344 / 10000)) + 6 * (Real.log 2 / -Real.log (8285 / 10000)))
+FineReview.fixed_rational : BoundSpec (1624337687219071 / 25000000000000)
+FineReview.fixed_networks : NetSpec (1624337687219071 / 25000000000000)
+FineReview.fixed_66 : BoundSpec 66
+FineReview.fixed_65 : BoundSpec 65
+FineReview.fixed_64_99 : BoundSpec (6499 / 100)
+FineReview.fixed_64_975 : BoundSpec (2599 / 40)
+FineReview.affine64975 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 2599 / 40 * Real.logb 2 ↑n + 54999991819
+FineReview.tail64975 (n : ℕ) (hn : 2 ^ 148606881120013 ≤ n) : ↑(SortingDepth.minimum n) ≤ 2599 / 40 * Real.logb 2 ↑n
+FineReview.previous_bound : BoundSpec Charged.coefficient
+FineReview.previous_networks : NetSpec Charged.coefficient
+AKS701.Refined.Branch.remaining {V : ℝ → ℝ → ℝ} {h f u w : ℕ} (ad : Charged.Path.Admissible V Law.θ₀) (hh : 1 ≤ h)
+  (pay : Charged.Path.Short V Law.θ₀ h f) (full : Law.θ₀ ^ u ≤ Law.dy (16 * h + 20))
+  (order : Law.φ₀ ^ w ≤ Law.dy (16 * h + 18)) :
+  Refined.coefficient - (2 * ↑f + ↑u + 3 * ↑w) / (8 * ↑h - 4) < 192 / 10000000
+FineReview.affine65 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n + 2842408699
+FineReview.tail65 (n : ℕ) (hn : 2 ^ 454068575416 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n
+FineReview.affine6499 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 6499 / 100 * Real.logb 2 ↑n + 4784478342
+FineReview.tail6499 (n : ℕ) (hn : 2 ^ 1175594833278 ≤ n) : ↑(SortingDepth.minimum n) ≤ 6499 / 100 * Real.logb 2 ↑n
+FineReview.analytic_every_width (n : ℕ) (hn : 1 ≤ n) :
+  ↑(SortingDepth.minimum n) ≤
+    Refined.coefficient * Real.logb 2 ↑n + 16730 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128))
+FineReview.analytic_prefix (n : ℕ) (hn : 1 ≤ n) (hu : n ≤ 2 ^ 128) :
+  ↑(SortingDepth.minimum n) ≤ Refined.coefficient * Real.logb 2 ↑n
+AKS701.Refined.Branch.price_floor {V : ℝ → ℝ → ℝ} {h f u w : ℕ} (ad : Charged.Path.Admissible V Law.θ₀) (hh : 1 ≤ h)
+  (pay : Charged.Path.Short V Law.θ₀ h f) (full : Law.θ₀ ^ u ≤ Law.dy (16 * h + 20))
+  (order : Law.φ₀ ^ w ≤ Law.dy (16 * h + 18)) : Refined.Branch.floorPrice < (2 * ↑f + ↑u + 3 * ↑w) / (8 * ↑h - 4)
+AKS701.Refined.Branch.gap :
+  Refined.coefficient - Refined.Branch.floorPrice = Grouped.a / 532111 ∧
+    19198579 / 1000000000000 < Refined.coefficient - Refined.Branch.floorPrice ∧
+      Refined.coefficient - Refined.Branch.floorPrice < 19198580 / 1000000000000
+FineReview.affine66 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n + 2991834912151 / 45033
+FineReview.tail66 (n : ℕ) (hn : 2 ^ 258653853 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n
+FineReview.sharp_tail_network (n : ℕ) (hn : 2 ^ 5183375741833357138242938587929131471 ≤ n) :
+  ∃ G, G.Sorts ∧ ↑G.depth ≤ 1624337687219071 / 25000000000000 * Real.logb 2 ↑n
+AKS701.Refined.price_infimum : IsGLB (Set.range Loom.slope) Refined.coefficient
+AKS701.Refined.coefficient_interval :
+  649735074887628239 / 10000000000000000 < Refined.coefficient ∧
+    Refined.coefficient < 649735074887628242 / 10000000000000000
+AKS701.Refined.improvement :
+  824584485761 / 1000000000000 < Grouped.previous - Refined.coefficient ∧
+    Grouped.previous - Refined.coefficient < 824584485762 / 1000000000000 ∧
+      Grouped.coefficient - Refined.coefficient = (38 / 9 - 449 / 107) * Grouped.a
+AKS701.Refined.at_charged {n : ℕ} (hn : 1 ≤ n) :
+  Achieved n (Charged.coefficient * Real.logb 2 ↑n + 48083680137) ∧
+    (2 ^ 113780235300317 ≤ n → Achieved n (Charged.coefficient * Real.logb 2 ↑n))
+AKS701.Refined.all_rows (n : ℕ) (hn : 1 ≤ n) : Refined.Table n ↑(SortingDepth.minimum n)
+AKS701.Refined.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Refined.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+FineReview.tail85 (n : ℕ) (hn : 2 ^ 291924 ≤ n) : ↑(SortingDepth.minimum n) ≤ 85 * Real.logb 2 ↑n
+FineReview.tail99 (n : ℕ) (hn : 2 ^ 85350 ≤ n) : ↑(SortingDepth.minimum n) ≤ 99 * Real.logb 2 ↑n
+FineReview.every_width (n : ℕ) (hn : 1 ≤ n) :
+  ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n + 15500 * √(Real.logb 2 ↑n)
+FineReview.prefix99 (n : ℕ) (hn : 0 < n) (hu : n ≤ 2 ^ 196) : ↑(SortingDepth.minimum n) ≤ 99 * Real.logb 2 ↑n
+FineReview.improved_fallback (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 3889 / 20 * Real.logb 2 ↑n
+FineReview.fallback (n : ℕ) (hn : 0 < n) : ↑(SortingDepth.minimum n) ≤ 584 / 3 * Real.logb 2 ↑n
+AKS701.Range66.all_rows (n : ℕ) (hn : 1 ≤ n) : Range66.Table n ↑(SortingDepth.minimum n)
+AKS701.Range66.verified_66.{u} {n : ℕ} (ε : ℝ) (hε : 0 < ε) (hn : Range66.logCut ε ≤ Real.logb 2 ↑n) :
+  ∃ L,
+    ↑L.length ≤ (66 + ε) * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+'UpperBoundContrib.candidate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.exact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.networks_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.analytic_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_64_99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fixed_64_975' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.affine64975' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail64975' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.previous_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.previous_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.affine65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.affine6499' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail6499' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.analytic_every_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.analytic_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.affine66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.sharp_tail_network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail85' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.tail99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.every_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.prefix99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.improved_fallback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FineReview.fallback' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: local BoundSpec and NetSpec checks for the four-potential analytic formula and 1624337687219071/25000000000000; fixed and zero-intercept bounds at 64.975, 64.99, 65 and 66.
+
+real	2m32.101s
+user	1m46.769s
+sys	0m6.973s
+++ rc=0
+++ echo 'Local specification exit status: 0'
+Local specification exit status: 0
+++ date -u
+Fri Dec 25 19:40:49 UTC 2026
+++ exit 0

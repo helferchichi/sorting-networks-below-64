@@ -1,0 +1,141 @@
+Fri Dec 25 23:38:27 UTC 2026
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+bash review/check.sh
+Compiling UpperBoundContrib.Spec
+Compiling UpperBoundContrib.FromCertificate
+Compiling UpperBoundContrib.Candidate
+Compiling UpperBoundContrib.Axioms
+FaceReview.exact_bound : BoundSpec Separated.coefficient
+FaceReview.networks : NetSpec Separated.coefficient
+FaceReview.networks_direct : NetSpec Separated.coefficient
+FaceReview.analytic_formula :
+  BoundSpec (416 / 99 * (Real.log 2 / -Real.log (29144819 / 31250000)) + 6 * (Real.log 2 / -Real.log (8285 / 10000)))
+FaceReview.fixed_rational : BoundSpec (63868072131 / 1000000000)
+FaceReview.fixed_networks : NetSpec (63868072131 / 1000000000)
+FaceReview.fixed_66 : BoundSpec 66
+FaceReview.fixed_65 : BoundSpec 65
+FaceReview.fixed_64 : BoundSpec 64
+FaceReview.fixed_63_95 : BoundSpec (1279 / 20)
+FaceReview.fixed_63_9 : BoundSpec (639 / 10)
+FaceReview.affine639 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 639 / 10 * Real.logb 2 ↑n + 2411566171
+FaceReview.tail639 (n : ℕ) (hn : 2 ^ 304080432569 ≤ n) : ↑(SortingDepth.minimum n) ≤ 639 / 10 * Real.logb 2 ↑n
+FaceReview.previous_bound : BoundSpec Second.coefficient
+FaceReview.previous_networks : NetSpec Second.coefficient
+FaceReview.affine64 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 64 * Real.logb 2 ↑n + 575445264
+FaceReview.tail64 (n : ℕ) (hn : 2 ^ 17524535651 ≤ n) : ↑(SortingDepth.minimum n) ≤ 64 * Real.logb 2 ↑n
+FaceReview.affine6395 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 1279 / 20 * Real.logb 2 ↑n + 931754879
+FaceReview.tail6395 (n : ℕ) (hn : 2 ^ 45728438918 ≤ n) : ↑(SortingDepth.minimum n) ≤ 1279 / 20 * Real.logb 2 ↑n
+FaceReview.affine65 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n + 67492567
+FaceReview.tail65 (n : ℕ) (hn : 2 ^ 234677748 ≤ n) : ↑(SortingDepth.minimum n) ≤ 65 * Real.logb 2 ↑n
+FaceReview.affine66 (n : ℕ) (hn : 1 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n + 33011750
+FaceReview.tail66 (n : ℕ) (hn : 2 ^ 66421681 ≤ n) : ↑(SortingDepth.minimum n) ≤ 66 * Real.logb 2 ↑n
+FaceReview.analytic_every_width (n : ℕ) (hn : 1 ≤ n) :
+  ↑(SortingDepth.minimum n) ≤
+    Separated.coefficient * Real.logb 2 ↑n + 16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128))
+FaceReview.analytic_prefix (n : ℕ) (hn : 1 ≤ n) (hu : n ≤ 2 ^ 126) :
+  ↑(SortingDepth.minimum n) ≤ Separated.coefficient * Real.logb 2 ↑n
+FaceReview.exact_tail_witness (n : ℕ) (hn : 2 ^ 304080432569 ≤ n) : ∃ G, G.Sorts ∧ ↑G.depth ≤ 639 / 10 * Real.logb 2 ↑n
+AKS701.Separated.all_rows (n : ℕ) (hn : 1 ≤ n) : Separated.Table n ↑(SortingDepth.minimum n)
+AKS701.Separated.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Separated.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_affine_63_868072131.{u} {n : ℕ} (hn : 1 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 63868072131 / 1000000000 * Real.logb 2 ↑n + 122124123729492189 ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.verified_depth_63_868072131.{u} {n : ℕ} (hn : 2 ^ 628409828521444853245510439 ≤ n) :
+  ∃ L,
+    ↑L.length ≤ 63868072131 / 1000000000 * Real.logb 2 ↑n ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Separated.price_infimum : IsGLB (Set.range Shuttle.slope) Separated.coefficient
+AKS701.Separated.coefficient_interval :
+  63868072130218711 / 1000000000000000 < Separated.coefficient ∧
+    Separated.coefficient < 63868072130218723 / 1000000000000000
+AKS701.Separated.improvement :
+  1105435358544 / 1000000000000 < Refined.coefficient - Separated.coefficient ∧
+    Refined.coefficient - Separated.coefficient < 1105435358545 / 1000000000000
+AKS701.Separated.Envelope.bound {n : ℕ} (hn : 1 ≤ n) :
+  Achieved n
+    (Separated.coefficient * Real.logb 2 ↑n + 16050 * √(Real.logb 2 ↑n * (1 + Real.logb 2 (1 + Real.logb 2 ↑n) / 128)))
+AKS701.Separated.support_gain :
+  42284193296 / 1000000000000 < Second.coefficient - Separated.coefficient ∧
+    Second.coefficient - Separated.coefficient < 42284193297 / 1000000000000
+AKS701.Second.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Second.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Refined.same_wiring.{u} (n : ℕ) (hn : 1 ≤ n) :
+  ∃ L,
+    Refined.Table n ↑L.length ∧
+      (∀ layer ∈ L,
+          (∀ p ∈ layer, p.1 < p.2) ∧ List.Pairwise (fun p q => p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) layer) ∧
+        ∀ (α : Type u) [inst : LinearOrder α] (v : Fin n → α),
+          have y :=
+            List.foldl
+              (fun x p k => if k = p.1 then min (x p.1) (x p.2) else if k = p.2 then max (x p.1) (x p.2) else x k) v
+              L.flatten;
+          (∀ (i j : Fin n), i ≤ j → y i ≤ y j) ∧ ∃ π, ∀ (i : Fin n), y i = v (π i)
+AKS701.Range66.all_rows (n : ℕ) (hn : 1 ≤ n) : Range66.Table n ↑(SortingDepth.minimum n)
+'UpperBoundContrib.candidate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.exact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.networks_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.analytic_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_63_95' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.fixed_63_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.affine639' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.tail639' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.previous_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.previous_networks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.affine64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.tail64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.affine6395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.tail6395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.affine65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.tail65' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.affine66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.tail66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.analytic_every_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.analytic_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FaceReview.exact_tail_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: local BoundSpec and NetSpec checks for the separated-support formula and 63868072131/1000000000; fixed and zero-intercept bounds at 63.9, 63.95, 64, 65 and 66.
+
+real	2m33.750s
+user	1m29.788s
+sys	0m4.919s
+Exit status: 0
+Fri Dec 25 23:41:01 UTC 2026

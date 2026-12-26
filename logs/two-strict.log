@@ -1,0 +1,28 @@
+Expected upstream revision: 6ac53d34ba032c960a82e66a4ba50eb5276273fd
+Snapshot without Git metadata: checking bytes, not Git ancestry.
+upper-bound/best/AKS/Sort/Defs.lean: OK
+upper-bound/best/AKS/Sort/Depth.lean: OK
+upper-bound/best/AKS/Sort/Monotone.lean: OK
+upper-bound/best/AKS/Bounds/Minimum.lean: OK
+upper-bound/contributions/UpperBoundContrib/Spec.lean: OK
+upper-bound/contributions/UpperBoundContrib/Best.lean: OK
+upper-bound/contributions/UpperBoundContrib/Axioms.lean: OK
+upper-bound/contributions/UpperBoundGate/Improvement.lean: OK
+upper-bound/contributions/Challenge.lean: OK
+upper-bound/contributions/challenge.json: OK
+upper-bound/contributions/UpperBoundSolution.lean: OK
+scripts/make-limsup-challenge: OK
+scripts/tickets: FAILED
+.github/CODEOWNERS: OK
+.github/workflows/upper-bound-comparator.yml: OK
+upper-bound/best/lakefile.lean: OK
+upper-bound/best/lake-manifest.json: OK
+upper-bound/best/lean-toolchain: OK
+upper-bound/contributions/lakefile.lean: OK
+upper-bound/contributions/lake-manifest.json: OK
+upper-bound/contributions/lean-toolchain: OK
+scripts/trusted-fingerprint: OK
+scripts/check-contribution: OK
+scripts/check-status: OK
+.github/workflows/upper-bound-contributions.yml: OK
+sha256sum: WARNING: 1 computed checksum did NOT match

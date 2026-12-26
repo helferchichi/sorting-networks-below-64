@@ -1,0 +1,40 @@
+++ date -u
+Fri Dec 25 19:19:09 UTC 2026
+++ lean --version
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+++ lake --version
+Lake version 5.0.0-src+95583d7 (Lean version 4.29.0-rc4)
+++ lake build
+⚠ [3260/3289] Replayed AKS701.Cuts
+warning: AKS701/Cuts.lean:24:27: unused variable `hc`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3577/3624] Replayed AKS701.CertCorner
+warning: AKS701/CertCorner.lean:57:8: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: AKS701/CertCorner.lean:57:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [3582/3624] Replayed AKS701.BitPrices
+warning: AKS701/BitPrices.lean:51:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3588/3624] Replayed AKS701.FusionRate
+warning: AKS701/FusionRate.lean:36:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [3621/3624] Built AKS701.ChildPath (9.6s)
+✔ [3622/3624] Built AKS701.ChildAudit (104s)
+✔ [3623/3624] Built AKS701 (4.8s)
+Build completed successfully (3624 jobs).
+
+real	2m17.076s
+user	1m59.740s
+sys	0m18.037s
+++ rc=0
+++ echo 'Build exit status: 0'
+Build exit status: 0
+++ date -u
+Fri Dec 25 19:21:27 UTC 2026
+++ exit 0

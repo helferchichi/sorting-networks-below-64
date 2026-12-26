@@ -1,0 +1,48 @@
+++ date -u
+Fri Dec 25 19:20:15 UTC 2026
+++ bash review/compare_upstream.sh /tmp/aks701-upstream.DK31Xt
+Expected upstream revision: 6ac53d34ba032c960a82e66a4ba50eb5276273fd
+Snapshot without Git metadata: checking bytes, not Git ancestry.
+upper-bound/best/AKS/Sort/Defs.lean: OK
+upper-bound/best/AKS/Sort/Depth.lean: OK
+upper-bound/best/AKS/Sort/Monotone.lean: OK
+upper-bound/best/AKS/Bounds/Minimum.lean: OK
+upper-bound/contributions/UpperBoundContrib/Spec.lean: OK
+upper-bound/contributions/UpperBoundContrib/Best.lean: OK
+upper-bound/contributions/UpperBoundContrib/Axioms.lean: OK
+upper-bound/contributions/UpperBoundGate/Improvement.lean: OK
+upper-bound/contributions/Challenge.lean: OK
+upper-bound/contributions/challenge.json: OK
+upper-bound/contributions/UpperBoundSolution.lean: OK
+scripts/make-limsup-challenge: OK
+scripts/tickets: FAILED
+.github/CODEOWNERS: OK
+.github/workflows/upper-bound-comparator.yml: OK
+upper-bound/best/lakefile.lean: OK
+upper-bound/best/lake-manifest.json: OK
+upper-bound/best/lean-toolchain: OK
+upper-bound/contributions/lakefile.lean: OK
+upper-bound/contributions/lake-manifest.json: OK
+upper-bound/contributions/lean-toolchain: OK
+scripts/trusted-fingerprint: OK
+scripts/check-contribution: OK
+scripts/check-status: OK
+.github/workflows/upper-bound-contributions.yml: OK
+sha256sum: WARNING: 1 computed checksum did NOT match
+++ rc=1
+++ echo 'Independent upstream manifest exit status: 1'
+Independent upstream manifest exit status: 1
+++ p=6ac53d34ba032c960a82e66a4ba50eb5276273fd
+++ cmp - /tmp/aks701-upstream.DK31Xt/upper-bound/TRUSTED.sha256
+++ git -C /tmp/vejsrc cat-file blob 6ac53d34ba032c960a82e66a4ba50eb5276273fd:upper-bound/TRUSTED.sha256
+++ rg scripts/tickets
+++ git -C /tmp/vejsrc cat-file blob 6ac53d34ba032c960a82e66a4ba50eb5276273fd:upper-bound/TRUSTED.sha256
+21b1b317ffe0744f9f4bd3c72c629ab78d5b63096cd2bb58f50e1161ae03fb7d  scripts/tickets
+++ sha256sum
+++ git -C /tmp/vejsrc cat-file blob 6ac53d34ba032c960a82e66a4ba50eb5276273fd:scripts/tickets
+a4471ac5c0eedd60a9ca3bf80c73ea5bbe1f0e28cdba036d7f7602c35cdf87f1  -
+++ sha256sum /tmp/aks701-upstream.DK31Xt/scripts/tickets
+a4471ac5c0eedd60a9ca3bf80c73ea5bbe1f0e28cdba036d7f7602c35cdf87f1  /tmp/aks701-upstream.DK31Xt/scripts/tickets
+++ date -u
+Fri Dec 25 19:20:16 UTC 2026
+++ exit 1

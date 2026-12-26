@@ -1,0 +1,26 @@
+Comparing blob contents at 6ac53d34ba032c960a82e66a4ba50eb5276273fd, not the upstream working tree.
+Identical: AKS/Bitonic/Net.lean
+Identical: AKS/Bitonic/Shrink.lean
+Identical: AKS/Bitonic/Sorts.lean
+Identical: AKS/Bounds/Certificate.lean
+Identical: AKS/Bounds/Minimum.lean
+Identical: AKS/Chvatal/Lemma61.lean
+Identical: AKS/Chvatal/Lemma62Ratio.lean
+Identical: AKS/Chvatal/Lemma63.lean
+Identical: AKS/Chvatal/Theorem51Core.lean
+Identical: AKS/Halver/MatchingCount.lean
+Identical: AKS/Sort/Defs.lean
+Identical: AKS/Sort/Depth.lean
+Identical: AKS/Sort/Monotone.lean
+Identical: AKS/Sort/Perm.lean
+Identical: AKS/Sort/Shrink.lean
+Identical: AKS/Sort/ZeroOne.lean
+Identical: AKS/Sub800/ExpBounds.lean
+Identical: AKS/Sub800/NegAssoc.lean
+Identical: AKS/Sub800/Pushforward.lean
+Identical: AKS/Sub800/RowMgf.lean
+Identical: review/UpperBoundContrib/Spec.lean
+Identical: review/UpperBoundContrib/FromCertificate.lean
+Identical: review/UpperBoundContrib/Axioms.lean
+Identical: AKS/LICENSE
+PASS: 20 foundational modules, 3 upstream review files and the license match the pinned Git blobs.

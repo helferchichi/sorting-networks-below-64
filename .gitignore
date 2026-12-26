@@ -1,0 +1,21 @@
+# Lake builds, downloaded dependencies and editor state
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.trace
+.vscode/
+.idea/
+.DS_Store
+*~
+
+# Local Python environments and scratch files (the saved logs are intentional)
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+/.cache/
+/scratch/
+/tmp/

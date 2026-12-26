@@ -1,0 +1,20 @@
+Fri Dec 25 23:41:35 UTC 2026
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+bash review/recheck_face.sh
+Lean (version 4.29.0-rc4, x86_64-unknown-linux-gnu, commit 95583d74bd14ff8cc2b789347d15dfdad1259f97, Release)
+Dependencies: 222 earlier project modules, plus external packages.
+Building 16 separated-support modules and the root with no access through LEAN_PATH to the original project build.
+Compiling AKS701.FaceLaw
+Compiling AKS701.FacePrice
+AKS701/FacePrice.lean:40:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Compiling AKS701.FaceDefs
+Compiling AKS701.FaceData
+review/recheck_face.sh: line 64: 32530 Killed                     lean -DautoImplicit=false -R . -o "$work/objects/AKS701/$module.olean" "AKS701/$module.lean"
+
+real	8m2.265s
+user	2m15.123s
+sys	0m9.773s
+Exit status: 137
+Fri Dec 25 23:49:37 UTC 2026
