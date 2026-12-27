@@ -1,9 +1,9 @@
 # Sorting networks below 64
 
 [![Verify Lean proofs](https://github.com/helferchichi/sorting-networks-below-64/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/helferchichi/sorting-networks-below-64/actions/workflows/verify.yml)
-[Lean 4.29.0-rc4](lean-toolchain) · [Proof guide](Sorting-networks-separated-compression.md) · [All 16 bounds](Sorting-networks-separated-compression.md#sixteen-explicit-pairs) · [Reproduce](docs/VERIFICATION.md) · [Cite](CITATION.cff)
+[Lean 4.29.0-rc4](lean-toolchain) · [Bounds by input size](#depth-bounds-by-input-size) · [Proof guide](Sorting-networks-separated-compression.md) · [16 overheads and cutoffs](Sorting-networks-separated-compression.md#sixteen-explicit-pairs) · [Reproduce](docs/VERIFICATION.md) · [Cite](CITATION.cff)
 
-This Lean 4 formalization proves an **asymptotic upper bound of approximately 63.8680721302** on the number of parallel comparator layers per binary logarithm of the width. The wiring is fixed before the input is known. The result is about depth, not the total number of comparisons.
+This Lean 4 formalization proves an **asymptotic upper bound of approximately 63.8680721302** on the number of parallel comparator layers per binary logarithm of the width. At smaller widths, a [separate construction](#depth-bounds-by-input-size) sorts 1,000 inputs in at most 53 layers and one million inputs in at most 205. The wiring is fixed before the input is known. The result is about depth, not the total number of comparisons.
 
 The comparator model and foundational lemmas come from [VarunVejalla/sorting-network](https://github.com/VarunVejalla/sorting-network) at [`6ac53d3`](https://github.com/VarunVejalla/sorting-network/commit/6ac53d34ba032c960a82e66a4ba50eb5276273fd). The [attribution notes](NOTICE.md) distinguish those files from the two-step compression proof, layer construction and depth estimates here.
 
@@ -26,7 +26,63 @@ D(n)\le C L+16050\sqrt{L\left(1+\frac{\log_2(1+L)}{128}\right)}
 \qquad(n\ge 1).
 ```
 
-The statement to inspect first is [`AKS701.Separated.same_wiring`](AKS701/FaceAudit.lean#L307-L325). For each positive width it gives one list of disjoint comparator layers satisfying [all applicable bounds](AKS701/FaceAudit.lean#L255-L305). For every linearly ordered type and every input, including repeated keys, the output is sorted and is a permutation of the input. The proof selects a minimum-depth witness; different schedules need not produce identical wiring.
+The statement to inspect first is [`AKS701.Separated.same_wiring`](AKS701/FaceAudit.lean#L307-L325). For each positive width it gives one list of disjoint comparator layers satisfying [all applicable rows of the formal table](AKS701/FaceAudit.lean#L255-L305). For every linearly ordered type and every input, including repeated keys, the output is sorted and is a permutation of the input. The proof selects a minimum-depth witness; different schedules need not produce identical wiring.
+
+## Depth bounds by input size
+
+**15 log₂ n layers suffice for every width up to 268,435,456 inputs.** This follows from the [column sorter](AKS701/Column.lean#L27-L56), not the asymptotic compression argument. Each range below includes both endpoints and every integer width in between, not just powers of two. Where bounds overlap, take the smallest applicable upper bound.
+
+### Bounds without an additive term
+
+Write L = log₂ n. For [every integer c ≥ 15](AKS701/RangeAudit.lean#L356-L378), the column sorter gives D(n) ≤ cL whenever 1 ≤ n ≤ 2<sup>2c−2</sup>. The last row uses a different argument and has no upper cutoff.
+
+| Upper bound on D(n) | Valid widths n | Lean proof |
+|---|---|---|
+| 15L | 1 ≤ n ≤ 2<sup>28</sup> = 268,435,456 | [`minimum_15`](AKS701/Frontier.lean#L85-L110) |
+| 16L | 1 ≤ n ≤ 2<sup>30</sup> = 1,073,741,824 | [`column_prefix` at 16](AKS701/RangeAudit.lean#L356-L378) |
+| 17L | 1 ≤ n ≤ 2<sup>32</sup> = 4,294,967,296 | [`column_prefix` at 17](AKS701/RangeAudit.lean#L356-L378) |
+| 63.76L = (7970/125)L | 1 ≤ n ≤ 2<sup>126</sup> | [`prefix_126`](AKS701/TwoAudit.lean#L199-L223) |
+| (8224/127)L ≤ 64.756L | 1 ≤ n ≤ 2<sup>128</sup> | [`prefix_128`](AKS701/ChildAudit.lean#L188-L212) |
+| (8483/129)L ≤ 65.76L | 1 ≤ n ≤ 2<sup>130</sup> | [`prefix_130`](AKS701/GroupedAudit.lean#L137-L161) |
+| 85L | 1 ≤ n ≤ 2<sup>168</sup> | [`prefix85`](AKS701/RangeAudit.lean#L380-L382) |
+| 99L | 1 ≤ n ≤ 2<sup>196</sup> | [`minimum_99`](AKS701/Ranges.lean#L110-L112) |
+| **194.45L** = (3889/20)L | **Every n ≥ 1** | [`uniform_3889`](AKS701/RangeAudit.lean#L117-L124) |
+
+### Layer counts at specific widths
+
+Let b = ⌈L⌉, so 2<sup>b</sup> is the smallest power of two at least n. The [column construction](AKS701/Column.lean#L9-L56) builds a sorter on 2<sup>b</sup> wires and restricts it to n wires, giving
+
+```math
+D(n)\le A(b)=\frac{b(b+1)}{2}-\left\lfloor\frac{b}{4}\right\rfloor.
+```
+
+For example, at 2<sup>28</sup> inputs the 15L bound gives 420 layers, while A(28) gives **399**. [Lean checks all seven rows](review/FiniteBounds.lean#L15-L46), including the rounding of A(b)/L **up** to the next hundredth when needed.
+
+| Inputs n | b | At most A(b) layers | A(b)/L, rounded up |
+|---:|---:|---:|---:|
+| 1,000 | 10 | 53 | 5.32 |
+| 10,000 | 14 | 102 | 7.68 |
+| 1,000,000 | 20 | 205 | 10.29 |
+| 134,217,728 | 27 | 372 | 13.78 |
+| 268,435,456 | 28 | 399 | 14.25 |
+| 1,000,000,000 | 30 | 458 | 15.32 |
+| 4,294,967,296 | 32 | 520 | 16.25 |
+
+These are upper bounds, not measured runtimes or claims of optimal depth. At 1,000 inputs, a separate counting argument gives the other side of the [verified interval 18 ≤ D(1,000) ≤ 53](AKS701/Frontier.lean#L112-L120).
+
+### Bounds with a negative additive term
+
+The first five bounds hold for **every** width starting at the indicated threshold. The two bounds with coefficient 99 have an upper cutoff as well.
+
+| Upper bound on D(n) | Valid widths n | Lean proof |
+|---|---|---|
+| (701/3)L − 1,491 | n ≥ 91 | [`minimum_offset_from_91`](AKS701/Ranges.lean#L31-L51) |
+| 196L − 1,491 | n ≥ 220 | [`minimum_offset_196_from_220`](AKS701/Progress.lean#L261-L262) |
+| 196L − 1,896 | n ≥ 985 | [`minimum_196_from_985`](review/FiniteBounds.lean#L48-L61) |
+| (584/3)L − 2,097 | n ≥ 2,285 | [`minimum_offset_584`](AKS701/MixedBound.lean#L68-L69) |
+| 196L − 2,123 | n ≥ 2,376 | [`minimum_offset_196`](AKS701/Progress.lean#L255-L256) |
+| 99L − 926 | 949 ≤ n ≤ 2<sup>186</sup> | [`minimum_99_from_949`](review/FiniteBounds.lean#L63-L76) |
+| 99L − 1,491 | 96,998 ≤ n ≤ 2<sup>179</sup> | [`minimum_99_1491`](AKS701/Frontier.lean#L52-L71) |
 
 ## What the constants mean at finite widths
 
@@ -42,7 +98,7 @@ Each row gives two guarantees: **D(n) ≤ cL + B** for every n ≥ 1 and **D(n) 
 
 For example, [the 64 row](AKS701/FaceBounds.lean#L99-L108) gives 64L + 575,445,264 everywhere, but the zero-overhead tail starts at 2<sup>17,524,535,651</sup>. A separate [small-width construction](AKS701/TwoAudit.lean#L199-L224) gives 63.76L through 2<sup>126</sup>. These results do **not** establish 64L throughout the gap. The [uniform 194.45L bound](AKS701/RangeAudit.lean#L118) does hold at every positive width.
 
-See [all 16 pairs and their parameters](Sorting-networks-separated-compression.md#sixteen-explicit-pairs), the [worked example at 64](Sorting-networks-separated-compression.md#worked-check-at-64), and the [Lean proofs of every row](AKS701/FaceBounds.lean). The last row above uses a rational value strictly larger than C.
+See [all 16 pairs and their parameters](Sorting-networks-separated-compression.md#sixteen-explicit-pairs), the [worked example at 64](Sorting-networks-separated-compression.md#worked-check-at-64), and the [Lean proofs of every row](AKS701/FaceBounds.lean). The last row above uses a rational value strictly larger than C. An [earlier table](AKS701/RangeAudit.lean#L410-L425) also gives large-width cutoffs for coefficients from 194 down to 67.
 
 ## How the construction works
 

@@ -11,5 +11,7 @@ lake env lean Verify.lean     | bash review/check_axioms.sh
 lake env lean VerifyFine.lean | bash review/check_axioms.sh --fine
 lake env lean VerifyTwo.lean  | bash review/check_axioms.sh --two
 lake env lean VerifyFace.lean | bash review/check_axioms.sh --face
+lake env lean -DautoImplicit=false review/FiniteBounds.lean
+echo 'PASS: seven column budgets and rounded ratios, the 985 and 949 thresholds, and five guarded axiom reports.'
 bash review/check.sh
 echo 'PASS: project build, rehash, four axiom audits and local specification checks.'

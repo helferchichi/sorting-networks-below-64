@@ -45,12 +45,14 @@ lake env lean Verify.lean     | bash review/check_axioms.sh
 lake env lean VerifyFine.lean | bash review/check_axioms.sh --fine
 lake env lean VerifyTwo.lean  | bash review/check_axioms.sh --two
 lake env lean VerifyFace.lean | bash review/check_axioms.sh --face
+lake env lean -DautoImplicit=false review/FiniteBounds.lean
 bash review/check.sh
 lake env leanchecker --verbose --fresh AKS701.FaceAudit
 ```
 
 Run the commands sequentially, especially on memory-constrained systems. The largest certificate and the fresh replay each require substantial memory. The four inspection files also work without the pipes if you wish to read the definitions and statements. With the pipes, use `pipefail` so an error on either side is reported.
 
+- **Bounds by input size:** [`FiniteBounds.lean`](../review/FiniteBounds.lean) checks the [seven column budgets](../README.md#layer-counts-at-specific-widths) and their ratios using integer powers. For budget d and displayed ratio r/100, it checks n<sup>r−1</sup> &lt; 2<sup>100d</sup> ≤ n<sup>r</sup>. It also extends two inequalities from 1,000 inputs down to 985 and 949, retaining the upper cutoff in the latter case. The five guarded axiom reports run live in `review/verify.sh`; they are separate from the 238 library modules and the historical inspection logs.
 - **Specification:** `review/check.sh` compiles the [pinned specification](https://github.com/VarunVejalla/sorting-network/blob/6ac53d34ba032c960a82e66a4ba50eb5276273fd/upper-bound/contributions/UpperBoundContrib/Spec.lean), `FromCertificate`, the local `Candidate`, the upstream `Axioms` and our `review/Audit.lean`. It checks both the eventual pointwise bound on the canonical minimum (`BoundSpec`) and existence of comparator networks (`NetSpec`), including the direct network proof. This local check does not register an upstream submission.
 - **Kernel replay:** [Lean's checker](https://github.com/leanprover/lean4/blob/v4.29.0-rc4/src/LeanChecker.lean) replays declarations in a fresh Lean environment. It uses Lean's own kernel. This is not verification by another proof assistant, a peer review or a clean build from source.
 - **Targeted source rebuild:** After the main build, `bash review/recheck_face.sh` creates a temporary tree which can see only the 222 earlier project modules plus external dependencies. It recompiles all 16 final-stage sources and the package root. The corresponding earlier-stage script is `bash review/recheck_two.sh`. Neither script claims a fresh build of every external package.
