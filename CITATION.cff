@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: >-
   Please cite this formalization and the specific commit you used.
-  Also credit the upstream sorting-network project for its comparator
-  model, foundational lemmas and specification.
+  Please also credit VarunVejalla/sorting-network for the comparator model,
+  foundational lemmas and specification, and Geoffrey Irving's girving/aks
+  for the earlier Lean formalization on which that project builds.
 type: software
 title: "Sorting networks below 64: two-step compression with separate endpoint bounds"
 authors:
@@ -26,4 +27,11 @@ references:
       - name: "VarunVejalla/sorting-network contributors"
     repository-code: "https://github.com/VarunVejalla/sorting-network"
     commit: "6ac53d34ba032c960a82e66a4ba50eb5276273fd"
+    license: Apache-2.0
+  - type: software
+    title: "AKS sorting network: Lean formalisation"
+    authors:
+      - family-names: "Irving"
+        given-names: "Geoffrey"
+    repository-code: "https://github.com/girving/aks"
     license: Apache-2.0

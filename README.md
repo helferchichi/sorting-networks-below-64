@@ -5,7 +5,7 @@
 
 This Lean 4 formalization proves an **asymptotic upper bound of approximately 63.8680721302** on the number of parallel comparator layers per binary logarithm of the width. At smaller widths, a [separate construction](#depth-bounds-by-input-size) sorts 1,000 inputs in at most 53 layers and one million inputs in at most 205. The wiring is fixed before the input is known. The result is about depth, not the total number of comparisons.
 
-The comparator model and foundational lemmas come from [VarunVejalla/sorting-network](https://github.com/VarunVejalla/sorting-network) at [`6ac53d3`](https://github.com/VarunVejalla/sorting-network/commit/6ac53d34ba032c960a82e66a4ba50eb5276273fd). The [attribution notes](NOTICE.md) distinguish those files from the two-step compression proof, layer construction and depth estimates here.
+The comparator model and foundational lemmas come from [VarunVejalla/sorting-network](https://github.com/VarunVejalla/sorting-network) at [`6ac53d3`](https://github.com/VarunVejalla/sorting-network/commit/6ac53d34ba032c960a82e66a4ba50eb5276273fd). That project builds on [girving/aks](https://github.com/girving/aks), Geoffrey Irving's Lean formalization of the AKS sorting network. The [attribution notes](NOTICE.md) distinguish the imported files from the two-step compression proof, layer construction and depth estimates here.
 
 ## The theorem
 
@@ -135,4 +135,4 @@ The [verification guide](docs/VERIFICATION.md) explains the 238 library modules,
 - **Verification:** Lean checks formal proofs, not the prose or Python programs. No claim of novelty, peer review or acceptance by the upstream project is made.
 - **Upstream check:** All imported Lean files and the [Apache 2.0 license](AKS/LICENSE) match the pinned Git blobs. The upstream fingerprint list disagrees with its own unused `scripts/tickets` file. [Details and reproduction](docs/VERIFICATION.md#provenance-and-known-discrepancy).
 
-For citation metadata use [CITATION.cff](CITATION.cff). Please credit [the upstream project](https://github.com/VarunVejalla/sorting-network) as well when using its model or code.
+When citing this work, please also credit [VarunVejalla/sorting-network](https://github.com/VarunVejalla/sorting-network) and [Geoffrey Irving's AKS formalization](https://github.com/girving/aks). Both software references are listed in [CITATION.cff](CITATION.cff).
